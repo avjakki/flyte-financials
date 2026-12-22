@@ -40,7 +40,7 @@ function render(t){var d=R[t],o='',eq=d.kind!=='etf',FW=(window.FWD||{})[t];if(F
  if(FW.hi){s+='<line x1="'+L+'" x2="'+xe+'" y1="'+ys(FW.hi[0])+'" y2="'+ys(FW.hi[0])+'" class="hil"/><text x="'+(L+4)+'" y="'+(ys(FW.hi[0])-6)+'" class="hit" style="text-anchor:start">52-week high '+$m(FW.hi[0])+'</text>'}
  s+='<polyline class="pl" points="'+pts.map(function(p,i){return xs(i)+','+ys(p)}).join(' ')+'"/>';
  var x0=xs(n-1),y0=ys(pts[n-1]);s+='<circle cx="'+x0+'" cy="'+y0+'" r="4.5" class="dt0"/>';
- var tg=FW.mine?[[FW.mine.y27,'The 2027 target','#2f5fd0'],[FW.res[1].price,'Model','#8f9aab']]:[[FW.res[1].price,'The 2027 target','#2f5fd0']];
+ var tg=FW.mine?[[FW.mine.y27,'The 2027 target','#7c5cf0'],[FW.res[1].price,'Model','#948ea3']]:[[FW.res[1].price,'The 2027 target','#7c5cf0']];
  var ly=[];tg.forEach(function(q){var y=ys(q[0]);ly.push(y)});if(ly.length==2&&Math.abs(ly[0]-ly[1])<36){if(ly[0]<ly[1])ly[1]=ly[0]+36;else ly[0]=ly[1]+36}
  tg.forEach(function(q,k){var y=ys(q[0]);s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+xe+'" y2="'+y+'" stroke="'+q[2]+'" class="tl"/><circle cx="'+xe+'" cy="'+y+'" r="5.5" fill="'+q[2]+'"/><text x="'+(xe+12)+'" y="'+(ly[k]-2)+'" class="tt" style="text-anchor:start" fill="'+q[2]+'">'+$m(q[0])+'</text><text x="'+(xe+12)+'" y="'+(ly[k]+15)+'" class="ts" style="text-anchor:start">'+q[1]+'</text>'});
  s+='<text x="'+xs(0)+'" y="'+(H-8)+'" class="ax" style="text-anchor:start">Dec 2025</text><text x="'+x0+'" y="'+(H-8)+'" class="ax" style="text-anchor:end">Dec 2026</text><text x="'+xe+'" y="'+(H-8)+'" class="ax" style="text-anchor:middle">2027</text>';
@@ -60,7 +60,7 @@ function render(t){var d=R[t],o='',eq=d.kind!=='etf',FW=(window.FWD||{})[t];if(F
  else o+=sec('build','Taking the company apart','<ul>'+li(FW.why)+'</ul><p>The full normal-cycle math is in the cash-flow check below.</p>')}
  
 var so=(window.SOTP||{})[t],vv=(window.VAL||{})[t];if(so){var fs=function(s){return e(s).replace(/\{(\d+)\}/g,'<sup class="fn"><a data-ss="$1">s$1</a></sup>')},mm=function(v){return '$'+(Math.abs(v)<100?(+v).toFixed(2):Math.round(v).toLocaleString('en-US'))},bm=function(v){v=+v;return (v<0?'-':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+'B'};
- var pp=so.per_share_parts,tot=pp.reduce(function(x,y){return x+Math.max(0,y[1])},0),mx=Math.max(tot,so.price)*1.05,W=640,bar='',xx=10,col=['var(--ori)','#2f5fd0','#2a9d8f','#f59e0b','#10b981','#ec4899'];
+ var pp=so.per_share_parts,tot=pp.reduce(function(x,y){return x+Math.max(0,y[1])},0),mx=Math.max(tot,so.price)*1.05,W=640,bar='',xx=10,col=['var(--ori)','#7c5cf0','#c9a54a','#f59e0b','#10b981','#ec4899'];
  pp.forEach(function(q,i){if(q[1]<=0)return;var w=(W-20)*q[1]/mx;bar+='<rect x="'+xx+'" y="20" width="'+w+'" height="34" style="fill:'+col[i%col.length]+'"/>';xx+=w});
  var neg=pp.filter(function(q){return q[1]<0}).reduce(function(x,y){return x+y[1]},0);if(neg<0){var w2=(W-20)*(-neg)/mx;bar+='<rect x="'+(xx-w2)+'" y="58" width="'+w2+'" height="10" style="fill:var(--dn)"/>'}
  var px=10+(W-20)*so.price/mx;bar+='<line x1="'+px+'" x2="'+px+'" y1="8" y2="80" class="px"/><text x="'+Math.min(px,W-4)+'" y="96" class="lb" style="text-anchor:'+(px>W-70?'end':'middle')+'">Price '+mm(so.price)+'</text>';
