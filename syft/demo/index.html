@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SYFT demo</title>
+<meta name="description" content="SYFT by FLYTE Financials demo: an automated, AI-assisted trade journal, your holdings, and a calendar of what affects them.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500&family=Geist:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div style="background:#c9a54a;color:#0b0a10;font:600 13px/1.4 Geist,system-ui,sans-serif;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;text-align:center"><span>DEMO · Sample portfolio with made-up holdings. Not connected to any real account. Not investment advice.</span><a href="../../#syft" style="color:#0b0a10">← Back to Flyte Financials</a></div>
+<a class="skip" href="#view">Skip to content</a>
+<header class="nav">
+  <div class="brand" aria-label="SYFT by FLYTE Financials"><img class="logo" src="img/syft-mark.png" alt=""><span class="ffr" aria-hidden="true">SYFT</span><small aria-hidden="true">by FLYTE Financials</small></div>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#journal" data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg>Journal</a>
+    <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Today</a>
+    <a href="#radar" data-tab="radar"><img class="tabmark" src="img/syft-mark.png" alt="">Syft</a>
+  </nav>
+  <div class="right">
+    <label class="daypick"><span style="position:absolute;left:-9999px">Demo day</span>
+      <select id="day">
+        <option value="2026-12-22">Dec 22</option>
+        <option value="2027-01-11">Jan 11</option>
+        <option value="2027-01-13">Jan 13 · CPI</option>
+        <option value="2027-01-14">Jan 14</option>
+        <option value="2027-01-27">Jan 27 · Earnings</option>
+      </select>
+    </label>
+    <a class="navbtn bell" href="#alerts" data-bell aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg><span class="badge" hidden></span></a>
+    <a class="navbtn" href="#ask" data-askbtn><span aria-hidden="true">✦</span>Ask</a>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-ttl">
+  <div class="sheet-in">
+    <div class="sheet-bar"><button type="button" class="navbtn" id="sheet-close">‹ Back</button><span class="ttl" id="sheet-ttl"></span><span id="sheet-act" style="margin-left:auto"></span></div>
+    <div class="sheet-body" id="sheet-body"></div>
+  </div>
+</div>
+<div id="live" class="toast" role="status" aria-live="polite" hidden></div>
+<footer class="disc">Demo profile: Maya, 26, investing since 2018. Prices, news and filings are real; her trades, ideas and reasons are examples. Educational only, not investment advice. SYFT never trades or tells you to buy or sell. <button type="button" data-reset>Reset demo</button> · <button type="button" data-welcome>Start over</button></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

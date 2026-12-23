@@ -626,3 +626,15 @@ nav .links a.on{box-shadow:inset 0 -2px 0 #a594f9!important}
 .sys{--al:light-dark(#f2f8fb,#0b1015)}
 .fund .banner{background:radial-gradient(70% 90% at 100% 0%,#12302a 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0b0f0e)!important}
 .sys .banner{background:radial-gradient(70% 90% at 100% 0%,#0f2a36 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0a0e12)!important}
+.syftlogo,.syfthome img{border:0!important;border-radius:0!important;mix-blend-mode:lighten}
+.syftcta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:22px 0 10px}
+.syftbtn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:4px;background:#c9a54a;color:#0b0a10;font-weight:700;font-size:15px;text-decoration:none}
+.syftbtn:hover{background:#e3c878}.syftbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.syfttag{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#e3c878;border:1px solid #c9a54a66;border-radius:999px;padding:5px 12px}
+.syftpg p.syftnote{font-size:14px;color:#a9a4b5;margin:0 0 8px}
+.syftgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin:6px 0 8px;max-width:960px}
+.syftgrid div{border:1px solid #ffffff1a;border-top:2px solid #c9a54a;border-radius:6px;padding:16px 18px;background:#13111b}
+.syftgrid b{display:block;color:#fff;font-size:16px;margin-bottom:6px}
+.syftpg .syftgrid p{margin:0;font-size:15px;line-height:1.6;color:#cbc7d4}
+.syftlogo{max-width:620px!important;margin-left:-20px!important}
+@media(min-width:700px){.syftgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
