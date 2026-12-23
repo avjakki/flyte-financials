@@ -10,12 +10,23 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500&family=Geist:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="styles.css">
+<style>
+.ffback{display:inline-flex;align-items:center;gap:0;margin-left:-6px;padding:6px 10px 6px 2px;border-radius:10px;color:#a594f9;font:500 16px/1 Geist,system-ui,sans-serif;text-decoration:none;flex:none;transition:opacity .15s,transform .15s}
+.ffback:hover{opacity:.8}.ffback:active{transform:scale(.96);opacity:.6}
+.ffback+.brand{padding-left:10px;border-left:.5px solid rgba(255,255,255,.14)}
+.demopill{margin-left:8px;font:700 10.5px/1 Geist,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0b0a10;background:#c9a54a;padding:4px 7px;border-radius:999px}
+.demonote{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--top-h) + 10px);z-index:35;background:rgba(28,26,36,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);color:#e9e6f0;font:500 13px/1.4 Geist,system-ui,sans-serif;padding:9px 14px;border-radius:12px;border:.5px solid rgba(255,255,255,.12);max-width:calc(100% - 32px);text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:dn-in .35s cubic-bezier(.2,.8,.2,1),dn-out .4s ease 6s forwards;pointer-events:none}
+@keyframes dn-in{from{opacity:0;transform:translate(-50%,-8px)}}@keyframes dn-out{to{opacity:0;transform:translate(-50%,-8px)}}
+@media (max-width:600px){.ffback span{display:none}.ffback+.brand{padding-left:6px}}
+@media (prefers-reduced-motion:reduce){.demonote{animation:dn-out 0s 6s forwards}}
+</style>
 </head>
 <body>
-<div style="background:#c9a54a;color:#0b0a10;font:600 13px/1.4 Geist,system-ui,sans-serif;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;text-align:center"><span>DEMO · Sample portfolio with made-up holdings. Not connected to any real account. Not investment advice.</span><a href="../../#syft" style="color:#0b0a10">← Back to Flyte Financials</a></div>
+<div class="demonote" role="note">Demo with a sample portfolio. Not connected to any real account. Not investment advice.</div>
 <a class="skip" href="#view">Skip to content</a>
 <header class="nav">
-  <div class="brand" aria-label="SYFT by FLYTE Financials"><img class="logo" src="img/syft-mark.png" alt=""><span class="ffr" aria-hidden="true">SYFT</span><small aria-hidden="true">by FLYTE Financials</small></div>
+  <a class="ffback" href="../../#syft" aria-label="Back to Flyte Financials"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Flyte</span></a>
+  <div class="brand" aria-label="SYFT by FLYTE Financials"><img class="logo" src="img/syft-mark.png" alt=""><span class="ffr" aria-hidden="true">SYFT</span><small aria-hidden="true">by FLYTE Financials</small><span class="demopill">Demo</span></div>
   <nav class="tabs" aria-label="Pages">
     <a href="#journal" data-tab="journal"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg>Journal</a>
     <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 3 8-8"/><path d="M15 7h5v5"/></svg>Today</a>
