@@ -753,3 +753,23 @@ section{padding:clamp(36px,5vw,64px) 0}
 .syftpg .sy-strip p{font-size:15px!important}
 .sy-side{gap:20px}
 .syftpg>.w{max-width:1440px!important}
+/* Performance page refresh */
+.perf{background:radial-gradient(70% 60% at 100% 0%,#241a40 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0d0b14)!important;padding:clamp(32px,5vw,64px) 0!important}
+.pf-head{margin-bottom:clamp(20px,3vw,36px)}
+.pf-head h2{font-size:clamp(40px,5.2vw,64px)!important;margin:0 0 12px!important}
+.pf-head .sub{margin:0!important;font-size:clamp(16px,1.4vw,19px)!important}
+.pf-head .bn-logo{max-width:440px;filter:drop-shadow(0 0 40px rgba(124,92,240,.25))}
+.perf .desks{gap:18px!important;align-items:stretch}
+.perf .desk{position:relative;padding:28px!important;border-radius:14px!important}
+.perf .desk>div:last-child{margin-top:auto!important}
+.pf-ic{position:absolute;top:20px;right:20px;width:52px;height:52px}
+.pf-bar{height:6px;border-radius:999px;background:#ffffff14;overflow:hidden;margin:2px 0 8px}
+.pf-bar i{display:block;height:100%;border-radius:999px}
+.desk.fd .pf-bar i{background:#2f9e7a}.desk.sd .pf-bar i{background:#5bb8d6}
+.perf .desk:nth-child(2){background:linear-gradient(180deg,#1a1528,#13111b)!important}
+@media(max-width:900px){.pf-head .bn-logo{display:none}}
+.pf-ic{mix-blend-mode:normal}
+.pf-share{margin:18px 0 10px;padding-top:18px;border-top:1px solid #ffffff24}
+.pf-share b{display:block;font-size:clamp(44px,4.6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.pf-share small{display:block;font-size:13.5px;color:#aaa5b8;margin:6px 0 14px}
+.desk.fd .pf-share b{color:#7ed6b4}.desk.sd .pf-share b{color:#a9e0f0}
