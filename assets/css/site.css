@@ -813,3 +813,8 @@ nav .links a.nv-sys{--pc:#a9e0f0;--pc-b:#5bb8d666;--pc-bg:#5bb8d61f;--pc-bgh:#5b
 nav .links a.nv-syft{--pc:#e3c878;--pc-b:#c9a54a66;--pc-bg:#c9a54a1f;--pc-bgh:#c9a54a40;--pc-g:#c9a54a55;gap:0}
 nav .links a.nv-syft img{display:none}
 @media(max-width:700px){nav .links a.nv-pill{padding:4px 10px!important}}
+/* nav: coloured text only, no pill */
+nav .links a.nv-pill,nav .links a.nv-pill:hover,nav .links a.nv-pill.on{background:none!important;border:0!important;border-radius:0!important;padding:14px 0!important;box-shadow:none!important;color:var(--pc)!important}
+nav .links a.nv-pill:hover{filter:brightness(1.2)}
+nav .links a.nv-pill.on{box-shadow:inset 0 -2px 0 var(--pc)!important}
+@media(max-width:700px){nav .links a.nv-pill{padding:8px 0 10px!important}}
