@@ -675,3 +675,39 @@ nav{background:rgba(11,10,16,.74)!important;-webkit-backdrop-filter:saturate(1.8
 @media(max-width:520px){.syftgrid{grid-template-columns:1fr!important}}
 .syfthome img{max-height:120px;width:auto!important;max-width:100%}
 @media(max-width:900px){nav .brand .wm,nav .brand .wf{display:none}}
+/* Syft environment: deep ocean */
+.syftpg{position:relative;overflow:hidden;isolation:isolate;min-height:calc(100vh - 56px);display:flex;align-items:center;background:radial-gradient(120% 75% at 50% -12%,#12475a 0%,#082a38 30%,#041620 58%,#02080c 100%)!important;border-bottom:1px solid #c9a54a22}
+.syftpg>.w{position:relative;z-index:1;width:100%}
+.sy-env{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.sy-env i{position:absolute;display:block}
+.sy-rays{inset:-20% -30% 10%;background:repeating-linear-gradient(105deg,transparent 0 70px,rgba(170,225,255,.055) 70px 110px,transparent 110px 190px,rgba(227,200,120,.035) 190px 215px,transparent 215px 300px);-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 45%,transparent 80%);filter:blur(5px);transform-origin:50% 0;animation:sy-rays 16s ease-in-out infinite alternate}
+@keyframes sy-rays{from{transform:translateX(-3%) skewX(-4deg)}to{transform:translateX(3%) skewX(4deg)}}
+.sy-dust{inset:0 0 -400px 0;background-image:radial-gradient(1.6px 1.6px at 20px 30px,rgba(255,236,190,.75),transparent),radial-gradient(1.2px 1.2px at 140px 90px,rgba(200,235,255,.6),transparent),radial-gradient(1.8px 1.8px at 260px 210px,rgba(255,236,190,.55),transparent),radial-gradient(1px 1px at 330px 40px,rgba(255,255,255,.6),transparent),radial-gradient(1.4px 1.4px at 90px 300px,rgba(200,235,255,.5),transparent),radial-gradient(1px 1px at 200px 360px,rgba(255,236,190,.6),transparent);background-size:400px 400px;opacity:.7;animation:sy-drift 40s linear infinite}
+.sy-dust2{background-size:250px 250px;opacity:.4;filter:blur(.6px);animation-duration:70s}
+@keyframes sy-drift{to{transform:translateY(-400px)}}
+.syftpg::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;z-index:0;background:linear-gradient(to top,#02080c,transparent);pointer-events:none}
+.sy-h{position:relative}
+.sy-h::before{content:"";position:absolute;left:4%;top:-10%;width:52%;height:120%;background:radial-gradient(closest-side,rgba(227,200,120,.22),rgba(124,92,240,.08) 60%,transparent);filter:blur(18px);animation:sy-glow 6s ease-in-out infinite alternate;z-index:-1}
+@keyframes sy-glow{from{opacity:.55;transform:scale(.95)}to{opacity:1;transform:scale(1.06)}}
+.syftlogo{animation:sy-float 7s ease-in-out infinite}
+@keyframes sy-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.sy-hero{grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr)!important;align-items:center!important}
+.sy-side{display:grid;gap:16px}
+.sy-strip{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;margin:0!important;padding:0!important;border:0!important}
+.sy-strip>div{padding:12px 14px;border-radius:12px;background:rgba(201,165,74,.06);border:1px solid rgba(201,165,74,.18)}
+.sy-strip h3{font-size:11.5px!important;margin:0 0 4px!important}
+.syftpg .sy-strip p{font-size:13.5px!important;line-height:1.45!important;color:#d3d8de!important}
+.syftgrid div{background:rgba(8,24,32,.55)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(170,225,255,.12)!important;border-top:2px solid #c9a54a!important}
+.syftpg .syftgrid p{color:#c6ced6!important}
+.syftpg .lead{color:#f3f1ea!important}
+.syftpg p.syftnote{color:#93a3ad!important}
+.syftbtn{box-shadow:0 8px 30px rgba(201,165,74,.25)}
+body[data-v=syft] nav{background:rgba(6,22,30,.72)!important;border-bottom-color:#c9a54a33!important}
+body[data-v=syft] nav .links a.on{box-shadow:inset 0 -2px 0 #e3c878!important}
+body[data-v=syft] #prog{background:#c9a54a!important}
+@media(max-width:900px){.syftpg{min-height:0}.sy-side{gap:12px}}
+@media(max-width:620px){.sy-strip{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){.sy-rays,.sy-dust,.sy-h::before,.syftlogo{animation:none!important}}
+.syftlogo{mix-blend-mode:normal!important}
+body[data-v=syft]{background:#02080c}body[data-v=syft] footer{background:#02080c;border-top-color:#c9a54a1f}
+@media(max-width:900px){.sy-hero{grid-template-columns:1fr!important;gap:22px!important}.syftlogo{max-width:340px!important}}
