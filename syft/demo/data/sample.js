@@ -2,7 +2,7 @@
 // Statistics and event dates come from the source doc "Portfolio analyst app: what we are building" (Dec 23, 2026).
 // Share counts are made up. Nothing here is investment advice.
 
-export const PRODUCT = { name: 'SYFT', full: 'SYFT by FLYTE Financials', maker: 'FLYTE Financials' };
+export const PRODUCT = { name: 'SYFT', full: 'SYFT by Flyte Financials', maker: 'Flyte Financials' };
 
 // Demo profile: opens on Dec 22, 2026, the last day with real closing prices in the demo.
 export const DEMO = { profile: 'Maya, 26, investing since 2018', startDay: '2026-12-22' };
