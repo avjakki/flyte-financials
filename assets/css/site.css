@@ -788,3 +788,6 @@ section{padding:clamp(36px,5vw,64px) 0}
 .syfthome:hover{border-color:rgba(201,165,74,.5)!important}
 @media(max-width:640px){.syfthome{grid-template-columns:1fr!important}.syfthome img.sh-logo{max-width:280px}}
 @media(prefers-reduced-motion:reduce){.syfthome img.sh-logo{animation:none}}
+.dk-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-4px 0 12px;padding-bottom:14px;border-bottom:1px solid #ffffff14}
+.dk-head .dk-logo{margin:0 0 0 -6px!important;height:56px!important}
+.dk-head .dl{margin:0!important;white-space:nowrap}
