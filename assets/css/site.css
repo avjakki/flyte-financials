@@ -584,3 +584,45 @@ nav .links a.on{box-shadow:inset 0 -2px 0 #e3c878!important}
 #prog{background:linear-gradient(90deg,#7c5cf0,#c9a54a)!important}
 .btn2{border-color:#c9a54a88!important}.btn2:hover{background:#c9a54a1a!important}
 .hero h1{color:#fff}
+/* Syft product */
+.syftpg{padding:clamp(40px,7vw,88px) 0;min-height:52vh;color:#f3f6f4;background:radial-gradient(70% 90% at 100% 0%,#241a40 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0d0b14);border-top:0}
+body:not([data-v=syft]) .syftpg{display:none}
+body[data-v=syft] .hero,body[data-v=syft] .fund,body[data-v=syft] .sys,body[data-v=syft] .perf,body[data-v=syft] #sources,body[data-v=syft] .aboutpg{display:none}
+.syftpg .dl{color:#e3c878;font-size:13px;letter-spacing:.09em;text-transform:uppercase;margin:0 0 18px}
+.syftlogo{display:block;width:100%;max-width:880px;height:auto;border-radius:8px;border:1px solid #c9a54a33;margin:0 0 30px}
+.syftpg h2{font-family:Cinzel,Georgia,serif;letter-spacing:.14em;color:#e3c878;margin:0 0 14px}
+.syftpg .lead{font-size:clamp(17px,1.6vw,19px);color:#fff;max-width:66ch;line-height:1.6}
+.syftpg h3{margin:30px 0 8px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:#e3c878}
+.syftpg p{max-width:66ch;font-size:17px;line-height:1.65;color:#d8d4df}
+.syftpg p.abc{font-size:15px;color:#a9a4b5;margin-top:14px}
+.syfthome{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:22px;align-items:center;margin-top:16px;padding:18px;border:1px solid #ffffff1f;border-top:2px solid #c9a54a;border-radius:6px;background:#13111b;color:#f3f6f4;text-decoration:none}
+.syfthome img{width:100%;height:auto;border-radius:4px;display:block}
+.syfthome .dl{color:#e3c878}
+.syfthome b{display:block;font-family:Cinzel,Georgia,serif;letter-spacing:.14em;font-size:clamp(22px,2.6vw,28px);font-weight:600;color:#e3c878;margin:2px 0 6px}
+.syfthome p{margin:0 0 10px;color:#cbc7d4;font-size:15.5px}
+.syfthome .go{color:#e3c878}
+.syfthome:hover .go{text-decoration:underline}
+@media(max-width:640px){.syfthome{grid-template-columns:1fr}}
+@media(max-width:480px){nav .links{overflow-x:auto!important;scrollbar-width:none;gap:14px!important;max-width:100%}nav .links a{flex:none}}
+/* new logos: Financials purple, Fundamentals green, Systematic ice blue */
+.herologo{display:block;width:min(100%,480px);height:auto;margin:0 0 22px -8px;mix-blend-mode:lighten}
+nav .brand img,.divlock img{mix-blend-mode:lighten;border-radius:0!important}
+.divlock img{width:64px!important}
+.fund{--or:#2f9e7a;--ori:light-dark(#1f7a5c,#7ed6b4);--deep2:#12302a}
+.sys{--or:#5bb8d6;--ori:light-dark(#2a7fa0,#a9e0f0)}
+.fund::before{background:#2f9e7a!important}.sys::before{background:#5bb8d6!important}
+.desk.fd{border-top-color:#2f9e7a!important}.desk.sd{border-top-color:#5bb8d6!important}
+.desk.fd .dl,.desk.fd .go,.desk.fd .ex .exh,.fund .banner .dl{color:#7ed6b4!important}
+.desk.sd .dl,.desk.sd .go,.desk.sd .ex .exh,.sys .banner .dl{color:#a9e0f0!important}
+.perf .desk.fd:nth-child(2) .dl{color:#d2c7fe!important}
+.fund .ht b,.fund .pfl b{color:var(--ori)!important}
+.pfl{border-top-color:#2f9e7a22!important}
+.sys .tabs button[aria-selected="true"],.sys .rs i{color:#06202a}
+.divend a{color:#a9e0f0}
+.wf{color:#c9c3d8!important}
+nav .links a.on{box-shadow:inset 0 -2px 0 #a594f9!important}
+#prog{background:linear-gradient(90deg,#2f9e7a,#a594f9,#5bb8d6)!important}
+.btn2{border-color:#a594f988!important}.btn2:hover{background:#a594f91a!important}
+.sys{--al:light-dark(#f2f8fb,#0b1015)}
+.fund .banner{background:radial-gradient(70% 90% at 100% 0%,#12302a 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0b0f0e)!important}
+.sys .banner{background:radial-gradient(70% 90% at 100% 0%,#0f2a36 0%,transparent 60%),linear-gradient(180deg,#0b0a10,#0a0e12)!important}
