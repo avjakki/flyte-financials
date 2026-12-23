@@ -711,3 +711,45 @@ body[data-v=syft] #prog{background:#c9a54a!important}
 .syftlogo{mix-blend-mode:normal!important}
 body[data-v=syft]{background:#02080c}body[data-v=syft] footer{background:#02080c;border-top-color:#c9a54a1f}
 @media(max-width:900px){.sy-hero{grid-template-columns:1fr!important;gap:22px!important}.syftlogo{max-width:340px!important}}
+/* stretch layout, close gaps */
+.w{max-width:1440px!important}
+.hero{padding:clamp(28px,4.5vw,64px) 0 clamp(32px,5vw,64px)!important}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center;margin-bottom:8px}
+.hero-txt h1{font-size:clamp(36px,4.6vw,64px)!important;max-width:none!important}
+.hero-txt .lead{font-size:clamp(17px,1.5vw,21px)!important;max-width:58ch}
+.hero-mark{width:100%;max-width:620px;height:auto;justify-self:end;filter:drop-shadow(0 0 40px rgba(124,92,240,.25))}
+.herologo{display:none}
+.banner{padding:clamp(32px,5vw,64px) 0!important}
+.bn-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
+.bn-logo{width:100%;max-width:520px;height:auto;justify-self:end}
+.fund .bn-logo{filter:drop-shadow(0 0 36px rgba(47,158,122,.22))}.sys .bn-logo{filter:drop-shadow(0 0 36px rgba(91,184,214,.22))}
+.banner p{max-width:60ch}
+section{padding:clamp(36px,5vw,64px) 0}
+.aboutpg{min-height:0!important;padding:clamp(36px,5vw,72px) 0!important}
+.ab-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:clamp(24px,4vw,64px);align-items:start}
+.ab-txt p{max-width:none!important}
+.ab-card{border:1px solid #7c5cf044;border-top:2px solid #7c5cf0;border-radius:14px;background:rgba(19,17,27,.7);padding:22px 22px 20px}
+.ab-card img{width:100%;max-width:300px;height:auto;display:block;margin:0 0 14px}
+.ab-card dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px;font-size:14.5px}
+.ab-card dt{color:#9a94ab}.ab-card dd{margin:0;color:#ece9f2}
+.ab-li{font-weight:600;color:#d2c7fe;text-decoration:none}.ab-li:hover{text-decoration:underline}
+@media(min-width:901px){.bn-txt .divlock img,.bn-txt .divlock .wm{display:none}}
+@media(max-width:900px){.hero-top,.bn-grid,.ab-grid{grid-template-columns:1fr}.hero-mark{order:-1;justify-self:start;max-width:360px}.bn-logo{display:none}.herologo{display:none}}
+/* Syft: bigger */
+.syftpg>.w{max-width:1560px!important}
+.sy-hero{gap:clamp(28px,4vw,72px)!important}
+.syftlogo{max-width:560px!important}
+.syftpg .lead{font-size:clamp(18px,1.6vw,23px)!important;max-width:40ch}
+.syftbtn{min-height:54px;padding:0 28px;font-size:17px}
+.syfttag{font-size:13px;padding:7px 14px}
+.syftpg p.syftnote{font-size:14.5px}
+.syftgrid{gap:16px!important}
+.syftgrid div{padding:22px 22px 20px!important}
+.syftgrid b{font-size:18px!important;margin-bottom:6px!important}
+.syftpg .syftgrid p{font-size:15.5px!important}
+.sy-strip{gap:16px!important}
+.sy-strip>div{padding:16px 18px}
+.sy-strip h3{font-size:12.5px!important}
+.syftpg .sy-strip p{font-size:15px!important}
+.sy-side{gap:20px}
+.syftpg>.w{max-width:1440px!important}

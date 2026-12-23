@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=b052db53"><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<link rel="stylesheet" href="assets/css/site.css?v=12e335b0"><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script src="assets/js/data-proof.js?v=f8af295e"></script>
 <style>.itab{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px;margin-top:6px}.itab th{text-align:left;font-size:12px;color:var(--mut);font-weight:600;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}.itab td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--mut)}.itab td:first-child{color:inherit;min-width:150px}.itab td:first-child b{display:block}.itab td:first-child small{font-size:12px;color:var(--mut)}.itab th:first-child{width:24%}.itab th:last-child{width:22%}.itab td{white-space:normal}@media(max-width:760px){.itab thead{display:none}.itab tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.itab td{display:block;border:0;padding:3px 0;white-space:normal!important}}.icard{cursor:pointer}.icard:hover{border-color:var(--mut)}.ilist{cursor:auto}.ilist summary{cursor:pointer;list-style:none;display:inline-block;margin-top:4px;padding:8px 14px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-weight:600}.ilist summary::-webkit-details-marker{display:none}.ilist summary::after{content:' +'}.ilist[open] summary::after{content:' \2212'}body[data-v=fund] #sources,body[data-v=sys] #sources{display:none}.icard{margin-top:14px}.isteps{list-style:none;margin:4px 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;counter-reset:k}.isteps li{counter-increment:k;display:grid;align-content:start;gap:4px;padding:12px;border-top:2px solid var(--line);font-size:14px}.isteps li b::before{content:counter(k) ". "}.isteps li span{color:var(--mut)}@media(max-width:760px){.isteps{grid-template-columns:1fr}.icard .ss{grid-template-columns:repeat(2,1fr)}}</style>
 </head>
@@ -35,10 +35,9 @@
 <nav aria-label="Primary"><div class="w"><a class="brand" href="#top"><img src="assets/img/fin-icon.png" width="256" height="256" alt=""><span class="wm">FLYTE</span><span class="wf">Financials</span></a><div class="links"><a href="#top" data-v="home">Home</a><a href="#fundamentals" data-v="fund">Fundamentals</a><a href="#systematic-desk" data-v="sys">Systematic</a><a href="#performance" data-v="perf">Performance</a><a href="#syft" data-v="syft">Syft</a><a href="#about-me" data-v="about">About</a><a href="#sources" data-v="src">Sources</a></div></div></nav>
 <main id="main">
 <header class="hero" id="top"><div class="w">
-  <img class="herologo" src="assets/img/fin-logo.jpg" width="1400" height="592" alt="FLYTE Financials">
-  <h1>Investment research</h1>
+  <div class="hero-top"><div class="hero-txt"><h1>Investment research</h1>
   <p class="lead">Flyte Financials has two goals: explain investing in plain terms and show how stock research gets done. The aim is to promote investing among the younger generation.</p>
-  <p class="byline">By Avaneesh Jakkireddy, sophomore, Economics, The University of Texas at Austin</p>
+  <p class="byline">By Avaneesh Jakkireddy, sophomore, Economics, The University of Texas at Austin</p></div><img class="hero-mark" src="assets/img/fin-logo.png" width="1100" height="465" alt="FLYTE Financials"></div>
   <div class="desks halves">
     <div class="desk fd"><span class="dl">Division I</span><b>Fundamental Equity</b><p class="sum">Value investing means buying a company for less than it's worth.</p><p>The goal is to find strong companies people already rely on, work out what they're worth, and buy when the price is lower.</p><div class="ex"><span class="exh">Here is Google</span><p class="exi">The numbers then determine what a stock is worth.</p><ol><li><b>Sales.</b> Based on its filings, 2027 sales are estimated at $604B: Services up 11%, Cloud up 60%.</li><li><b>Profit.</b> After costs and tax, that is about $166B, or $13.40 a share.</li><li><b>Target.</b> At today's 26.7 times earnings, that is $358 a share by the end of 2027.</li><li><b>Compare.</b> At a 10% yearly return target, $358 then is worth $325 now. It closed at $282 on Dec 18, about 13% less. That gap is the margin of safety.</li></ol><p class="lc">If growth slows and the P/E falls to 20, the low case is $216, so the upside is not guaranteed.</p></div>
       <a class="go" href="#fundamentals">Open Fundamental Equity →</a></div>
@@ -48,12 +47,11 @@
   <a class="syfthome" href="#syft"><img src="assets/img/syft-wide.jpg" width="1200" height="496" alt="" loading="lazy"><div><span class="dl">Our product · Demo</span><b>Syft</b><p>Connects the stocks you own to the events, filings and news that move them.</p><span class="go">Explore the demo →</span></div></a>
   <p class="note">Personal research. Not a fund, firm or registered adviser, and it does not manage anyone else's money. See <a href="#disclosures">Important disclosures</a>.</p>
 </div></header>
-<section class="aboutpg" id="about-me"><div class="w"><h2>About me</h2>
+<section class="aboutpg" id="about-me"><div class="w"><div class="ab-grid"><div class="ab-txt"><h2>About me</h2>
 <p>Avaneesh Jakkireddy is an aspiring investment management professional and a sophomore studying economics at the University of Texas at Austin, with an intended minor in risk management. Currently building toward that career through independent research, hands-on investing and early programs at major firms.</p>
 <h3>Why Flyte</h3>
 <p>The goal of Flyte Financials is to encourage the next generation to invest and to show them how to research a company first. Each report explains in plain English what a business does, what its shares could be worth and what could go wrong. Flyte Financials was founded to make investment research easier for young people to understand and use.</p>
-<p><a href="https://www.linkedin.com/in/avaneesh-jakkireddy-33176830a">LinkedIn</a></p>
-</div></section>
+</div><aside class="ab-card"><img src="assets/img/fin-logo.png" width="1100" height="465" alt="" loading="lazy"><dl><dt>Name</dt><dd>Avaneesh Jakkireddy</dd><dt>School</dt><dd>The University of Texas at Austin</dd><dt>Study</dt><dd>Economics, sophomore</dd><dt>Minor</dt><dd>Risk management (intended)</dd><dt>Work</dt><dd>Fundamental Equity, Systematic Strategies and Syft</dd></dl><a class="ab-li" href="https://www.linkedin.com/in/avaneesh-jakkireddy-33176830a">LinkedIn →</a></aside></div></div></section>
 <section class="syftpg" id="syft"><div class="sy-env" aria-hidden="true"><i class="sy-rays"></i><i class="sy-dust"></i><i class="sy-dust sy-dust2"></i></div><div class="w">
 <div class="sy-hero">
 <div class="sy-main">
@@ -80,12 +78,12 @@
 </div></section>
 
 <div class="fund">
-<header class="banner" id="fundamentals"><div class="w">
+<header class="banner" id="fundamentals"><div class="w"><div class="bn-grid"><div class="bn-txt">
   <p class="dl">Division I · Part of Flyte Financials</p>
   <div class="divlock"><img src="assets/img/fundamentals-icon.png" width="256" height="256" alt=""><div><span class="wm">FLYTE</span><h2>Fundamental Equity</h2></div></div>
   <p>Long-term stock research. Each holding has a thesis, the numbers behind it, an estimate of what it is worth, what could go wrong, and a full report.</p>
   <div class="jump"><a href="#value">Value</a><a href="#holdings">Holdings</a><a href="#coverage">Buy list</a></div>
-</div></header>
+</div><img class="bn-logo" src="assets/img/fundamentals-logo.png" width="1000" height="424" alt="" loading="lazy"></div></div></header>
 <section id="process" hidden><div class="w">
   <p class="kick">Process</p>
   <h2>Investment process</h2>
@@ -130,11 +128,11 @@
 <div class="divend"><div class="w"><span>Fundamental Equity</span><a href="#systematic-desk">Systematic Strategies</a></div></div>
 </div>
 <div class="sys">
-<header class="banner" id="systematic-desk"><div class="w">
+<header class="banner" id="systematic-desk"><div class="w"><div class="bn-grid"><div class="bn-txt">
   <p class="dl">Division II · Part of Flyte Financials</p>
   <div class="divlock"><img src="assets/img/systematic-icon.png" width="256" height="256" alt=""><div><span class="wm">FLYTE</span><h2>Systematic Strategies</h2></div></div>
   <p>Trading rules tested on years of past prices, with trading costs charged on every trade. Full trade logs are available on request.</p>
-  </div></header>
+  </div><img class="bn-logo" src="assets/img/systematic-logo.png" width="1000" height="424" alt="" loading="lazy"></div></div></header>
 <section id="systematic" class="al"><div class="w">
   <p class="kick">Systematic research · December 2026</p>
   <h2>Strategy research</h2>
