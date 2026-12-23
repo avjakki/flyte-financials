@@ -773,3 +773,5 @@ section{padding:clamp(36px,5vw,64px) 0}
 .pf-share b{display:block;font-size:clamp(44px,4.6vw,64px);font-weight:600;line-height:1;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
 .pf-share small{display:block;font-size:13.5px;color:#aaa5b8;margin:6px 0 14px}
 .desk.fd .pf-share b{color:#7ed6b4}.desk.sd .pf-share b{color:#a9e0f0}
+.ab-divs .d-logo{display:block;width:100%;max-width:240px;height:auto;margin:-4px 0 6px -6px}
+.ab-divs .d-logo{height:56px!important;width:auto!important;max-width:100%!important;align-self:flex-start;margin:-4px 0 2px -4px!important}
