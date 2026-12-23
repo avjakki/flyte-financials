@@ -775,3 +775,16 @@ section{padding:clamp(36px,5vw,64px) 0}
 .desk.fd .pf-share b{color:#7ed6b4}.desk.sd .pf-share b{color:#a9e0f0}
 .ab-divs .d-logo{display:block;width:100%;max-width:240px;height:auto;margin:-4px 0 6px -6px}
 .ab-divs .d-logo{height:56px!important;width:auto!important;max-width:100%!important;align-self:flex-start;margin:-4px 0 2px -4px!important}
+/* home: division logos + special Syft card */
+.desk .dk-logo{height:60px!important;width:auto!important;max-width:100%!important;align-self:flex-start;margin:-6px 0 10px -6px!important}
+.syfthome{position:relative;overflow:hidden;isolation:isolate;grid-template-columns:minmax(0,380px) minmax(0,1fr)!important;gap:clamp(20px,4vw,48px)!important;padding:clamp(22px,3vw,34px) clamp(22px,3vw,40px)!important;background:radial-gradient(120% 120% at 30% -20%,#12475a 0%,#082a38 35%,#041620 65%,#02080c 100%)!important;border:1px solid rgba(170,225,255,.14)!important;border-top:2px solid #c9a54a!important;border-radius:16px!important;margin-top:18px!important}
+.syfthome .sy-env{position:absolute;inset:0;z-index:-1}
+.syfthome .sy-rays{inset:-30% -20% 0}
+.syfthome img.sh-logo{width:100%!important;max-width:380px;max-height:none!important;height:auto;border:0!important;mix-blend-mode:normal!important;animation:sy-float 7s ease-in-out infinite}
+.sh-txt .dl{color:#e3c878!important;display:block;margin-bottom:8px}
+.sh-txt p{margin:0 0 18px!important;color:#e6ebef!important;font-size:clamp(16px,1.4vw,19px)!important;line-height:1.55;max-width:46ch}
+.sh-btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:12px;background:#c9a54a;color:#0b0a10;font-weight:700;font-size:15px;box-shadow:0 8px 30px rgba(201,165,74,.25);transition:background .18s,transform .18s}
+.syfthome:hover .sh-btn{background:#e3c878}.syfthome:active .sh-btn{transform:scale(.97)}
+.syfthome:hover{border-color:rgba(201,165,74,.5)!important}
+@media(max-width:640px){.syfthome{grid-template-columns:1fr!important}.syfthome img.sh-logo{max-width:280px}}
+@media(prefers-reduced-motion:reduce){.syfthome img.sh-logo{animation:none}}
