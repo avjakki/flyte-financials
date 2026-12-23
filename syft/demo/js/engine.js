@@ -79,34 +79,57 @@ export function calendarHits(ev, holdings, watch = []) {
 
 const hasReason = (h) => !!(h.reason && h.reason.because && h.reason.because.trim());
 
+/** Does `v` cross the owner's "wrong if" line? */
+const misses = (rule, v) => (rule.op === 'above' ? v > rule.value : v < rule.value);
+
 /**
- * Status per PRD FR10.
- * at-risk: reason marked broken, or an event within 2 trading days tests the reason AND the stock's
- *          usual move on that event type is above its other-day average.
- * watch:   any linked event in the next 7 calendar days.
- * on-track otherwise.
+ * Check a measurable "wrong if" against its readings (oldest first).
+ * broken: the latest `periods` readings all cross the line. slipping: the latest one does, but not enough in a row yet. holds: the latest does not.
  */
-export function status(holding, linked, stats, today) {
-  if (holding.reason?.state === 'broken') {
-    return { level: 'at-risk', why: 'You marked your reason as broken.' };
-  }
-  const mine = linked.filter((e) => e.tickers.includes(holding.ticker) && e.date >= today);
-  for (const e of mine) {
-    const td = tradingDaysBetween(today, e.date);
-    const stat = stats[holding.ticker]?.[e.type];
-    if (td <= 2 && reasonTested(holding, e) && elevated(stat)) {
-      const when = e.date === today ? 'today' : td === 1 ? 'next trading day' : 'in 2 trading days';
-      return { level: 'at-risk', why: `${e.title} ${when} tests your reason, and ${holding.ticker} has usually moved more than normal on these days.`, event: e.id };
-    }
-  }
-  const soon = mine.find((e) => daysBetween(today, e.date) <= 7);
-  if (soon) {
-    const d = daysBetween(today, soon.date), when = d === 0 ? 'is today' : d === 1 ? 'is tomorrow' : `is in ${d} days`;
-    const tests = reasonTested(holding, soon);
-    const tail = tests ? `It tests your reason, but ${holding.ticker} hasn't usually moved more than normal on these days.` : "It doesn't directly test your reason.";
-    return { level: 'watch', why: `${soon.title} ${when}. ${tail}`, event: soon.id };
-  }
-  return { level: 'on-track', why: 'Nothing that touches it in the next 7 days.' };
+export function checkRule(rule, metric) {
+  if (!rule || !metric?.readings?.length) return null;
+  const rows = metric.readings.map((r) => ({ ...r, miss: misses(rule, r.v) }));
+  let streak = 0;
+  for (let i = rows.length - 1; i >= 0 && rows[i].miss; i--) streak++;
+  return { state: streak >= rule.periods ? 'broken' : streak ? 'slipping' : 'holds', streak, rows, latest: rows.at(-1) };
+}
+
+export const fmtMetric = (m, v) => `${v}${m.unit}`;
+export const ruleText = (rule, m) => `${m.label} is ${rule.op} ${fmtMetric(m, rule.value)}${rule.periods > 1 ? ` for ${rule.periods} ${m.per}s in a row` : ''}`;
+
+/**
+ * Status answers one question: is the owner's reason still true? Only the owner's own "wrong if" can change it.
+ * An event being close never does; events are shown separately as the next test.
+ */
+export function status(holding, metrics) {
+  const r = holding.reason || {}, m = (metrics?.[holding.ticker] || []).find((x) => x.id === r.rule?.metric), c = checkRule(r.rule, m);
+  if (r.state === 'broken') return { level: 'at-risk', why: 'You marked this reason as broken.', check: c, metric: m };
+  if (!hasReason(holding)) return { level: 'no-check', why: 'No reason written yet.' };
+  if (!c) return { level: 'no-check', why: 'Your “wrong if” has no number Syft can check yet.' };
+  const now = `${m.label}: ${fmtMetric(m, c.latest.v)}. Your line: ${r.rule.op} ${fmtMetric(m, r.rule.value)}`;
+  const level = { broken: 'at-risk', slipping: 'watch', holds: 'on-track' }[c.state];
+  const tail = c.state === 'slipping' ? `, crossed ${c.streak} of ${r.rule.periods} ${m.per}s.` : c.state === 'broken' && r.rule.periods > 1 ? `, crossed ${c.streak} ${m.per}s in a row.` : '.';
+  return { level, why: now + tail, check: c, metric: m };
+}
+
+/**
+ * Each version of a reason, oldest first, with how the price moved since the version before it.
+ * `loosened`: the same number is now easier to pass. `afterDrop`: it changed after a fall of 5% or more.
+ */
+export function reasonHistory(history, priceAt) {
+  return (history || []).map((h, i, all) => {
+    const prev = all[i - 1], a = prev && priceAt(prev.date), b = priceAt(h.date), move = a && b ? (b / a - 1) * 100 : null;
+    const p = prev?.rule, r = h.rule, same = p && r && p.metric === r.metric && p.op === r.op;
+    const easier = same && ((r.op === 'below' ? r.value < p.value : r.value > p.value) || r.periods > p.periods);
+    const harder = same && ((r.op === 'below' ? r.value > p.value : r.value < p.value) || r.periods < p.periods);
+    return { ...h, move, afterDrop: move != null && move <= -5, loosened: !!(easier && !harder) || !!(p && !r) };
+  });
+}
+
+/** Was a closed trade right or lucky? The result and whether the reason came true are separate questions. */
+export function verdict(pl, reasonRight) {
+  if (reasonRight !== 'yes' && reasonRight !== 'no') return null;
+  return pl > 0 ? (reasonRight === 'yes' ? 'right' : 'lucky') : (reasonRight === 'yes' ? 'unlucky' : 'wrong');
 }
 
 /** Tested events that already happened and have no recorded verdict yet. */
@@ -128,8 +151,8 @@ export function brief(state, today) {
   const linked = linkEvents(state.events, state.holdings, state.stats);
   const todays = linked.filter((e) => e.date === today);
   const week = linked.filter((e) => e.date > today && daysBetween(today, e.date) <= 7);
-  const statuses = state.holdings.map((h) => ({ ticker: h.ticker, name: h.name, ...status(h, linked, state.stats, today) }));
-  const order = { 'at-risk': 0, watch: 1, 'on-track': 2 };
+  const statuses = state.holdings.map((h) => ({ ticker: h.ticker, name: h.name, ...status(h, state.metrics) }));
+  const order = { 'at-risk': 0, watch: 1, 'no-check': 2, 'on-track': 3 };
   statuses.sort((a, b) => order[a.level] - order[b.level]);
   const touched = new Set(todays.flatMap((e) => e.tickers));
   return {

@@ -6,7 +6,7 @@ const KEY = 'flyte-radar-demo-v5';
 const D = S.PRICE_DATES, C = S.ALL_CLOSES, LAST_DATA_DAY = D.at(-1);
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const lc = (t) => (t && /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
+const lc = (t) => (t && /^(?!Azure)[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t);
 const money = (x) => (x < 0 ? '−' : '') + '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sMoney = (x) => (x >= 0 ? '+' : '−') + '$' + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const sPct = (x, d = 2) => (x >= 0 ? '+' : '−') + Math.abs(x).toFixed(d) + '%';
@@ -17,7 +17,7 @@ const arrow = (x) => (x > 0 ? '▲' : x < 0 ? '▼' : '');
 const fmtDay = (iso, o = { weekday: 'short', month: 'short', day: 'numeric' }) => (iso ? new Date(iso.slice(0, 10) + 'T12:00:00Z').toLocaleDateString('en-US', { ...o, timeZone: 'UTC' }) : '');
 const short = (iso) => fmtDay(iso, iso && iso.slice(0, 4) !== String(st?.day || '').slice(0, 4) && !(iso.slice(0, 4) === '2027' && String(st?.day || '').startsWith('2026')) ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
 const RANGE_WORD = { '1W': 'Past week', '1M': 'Past month', '3M': 'Past 3 months' };
-const LEVEL = { 'at-risk': 'At risk', watch: 'Watch', 'on-track': 'On track' };
+const LEVEL = { 'at-risk': 'At risk', watch: 'Watch', 'on-track': 'On track', 'no-check': 'Not checked' };
 const stDot = (lvl) => `<span class="st ${lvl}">${LEVEL[lvl]}</span>`;
 const initials = (n) => n.replace(/^Rep\.\s*/, '').split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const ratioText = (r) => (r < 0.1 ? 'less than 0.1×' : r.toFixed(1) + '×');
@@ -27,8 +27,16 @@ const SHORT = { cpi: 'CPI', fomc: 'Fed decision', jobs: 'Jobs report', retail: '
 
 // ---------- state: this browser only ----------
 const fresh = () => ({ wi: { mkt: 0, over: {}, buy: false }, jtab: 'journal', plan: { answers: [], goal: 20000, years: 5, monthly: 100 }, profile: 'demo', onboarded: false, wstep: 0, watch: structuredClone(S.watchlist), buylist: structuredClone(S.buylist), seen: [], q: '', holdings: structuredClone(S.holdings), followed: ['salazar'], mine: [], day: S.DEMO.startDay, range: '1M', srange: '1M', feed: 'all', rtab: 'calendar', jf: 'closed', reviews: {}, otab: 'higher', calMonth: null, calSel: null });
+// Demo accounts saved before reasons had a measurable check get the sample one, unless the owner rewrote the reason.
+function addChecks(s) {
+  for (const h of s.profile === 'fresh' ? [] : s.holdings) {
+    const d = S.holdings.find((x) => x.ticker === h.ticker)?.reason;
+    if (d && h.reason && h.reason.rule === undefined && h.reason.because === d.because) Object.assign(h.reason, structuredClone({ wrongIf: d.wrongIf, rule: d.rule, history: d.history }));
+  }
+  return s;
+}
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.holdings)) return { ...fresh(), ...s }; } catch {}
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.holdings)) return addChecks({ ...fresh(), ...s }); } catch {}
   return fresh();
 }
 let st = load();
@@ -47,7 +55,7 @@ const etTime = (t) => t.replace(/^(\d+:\d+)([ap])$/, (_, hm, ap) => `${hm} ${ap.
 const EVENTS = [...S.calendar.filter((c) => c.kind === 'macro' && !c.event)
   .map((c) => ({ id: c.id, type: c.type, date: c.date, time: etTime(c.time), tentative: !!c.confirm, title: c.title, explain: c.what })), ...S.events];
 const listAnd = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
-const model = () => ({ holdings: st.holdings, events: EVENTS, stats: S.stats });
+const model = () => ({ holdings: st.holdings, events: EVENTS, stats: S.stats, metrics: S.METRICS });
 const linked = () => E.linkEvents(EVENTS, st.holdings, S.stats);
 const W = () => !st.holdings.length ? {} : E.weights(st.holdings, Object.fromEntries(st.holdings.map((h) => [h.ticker, lastClose(h.ticker)])));
 const person = (id) => S.people.find((p) => p.id === id);
@@ -111,7 +119,7 @@ function aiContext() {
         usualDailyMovePct: u && +u.mean.toFixed(2), weightPct: +(w[h.ticker] * 100).toFixed(1),
         change1MPct: m1.length > 1 ? +((m1.at(-1).v / m1[0].v - 1) * 100).toFixed(1) : null,
         avgCost: avg && +avg.toFixed(2), totalReturnPct: avg && dc ? +((dc.close / avg - 1) * 100).toFixed(1) : null,
-        reason: { because: h.reason.because, wrongIf: h.reason.wrongIf, state: h.reason.state }, status: stOf[h.ticker]?.level, statusWhy: stOf[h.ticker]?.why };
+        reason: { because: h.reason.because, wrongIf: h.reason.wrongIf, state: h.reason.state, measurableWrongIf: stOf[h.ticker]?.metric && h.reason.rule ? E.ruleText(h.reason.rule, stOf[h.ticker].metric) : null, readings: stOf[h.ticker]?.check?.rows.map((r) => ({ period: r.label, value: r.v })), readingsAreSample: true }, status: stOf[h.ticker]?.level, statusWhy: stOf[h.ticker]?.why };
     }),
     upcomingEvents: linked().filter((e) => e.date >= day).map((e) => ({ id: e.id, title: e.title, date: e.date, tentative: e.tentative, tickers: e.tickers,
       testsReasonOf: e.tickers.filter((t) => E.reasonTested(st.holdings.find((h) => h.ticker === t), e)),
@@ -123,7 +131,7 @@ function aiContext() {
     journalSummary: jr.summary,
     trades: (() => { const ps = E.positions(entries(), lastClose, day), js = E.journalStats(ps);
       return { stats: { closed: js.n, winRate: js.winRate, realized: +js.realized.toFixed(2), profitFactor: js.profitFactor && +js.profitFactor.toFixed(2), expectancy: js.expectancy && +js.expectancy.toFixed(2), avgWin: js.avgWin && +js.avgWin.toFixed(2), avgLoss: js.avgLoss && +js.avgLoss.toFixed(2), avgHoldWinDays: js.avgHoldWin, avgHoldLossDays: js.avgHoldLoss },
-        positions: ps.map((p) => ({ id: p.id, ticker: p.ticker, status: p.status, opened: p.opened, closed: p.closed, setup: p.setup, feeling: p.feeling, stop: p.stop, pl: +p.pl.toFixed(2), pct: p.pct && +p.pct.toFixed(1), r: p.r && +p.r.toFixed(2), holdDays: p.holdDays, grade: reviewOf(p.id)?.grade || null, mistakes: reviewOf(p.id)?.mistakes || [] })) }; })(),
+        positions: ps.map((p) => ({ id: p.id, ticker: p.ticker, status: p.status, opened: p.opened, closed: p.closed, setup: p.setup, feeling: p.feeling, stop: p.stop, pl: +p.pl.toFixed(2), pct: p.pct && +p.pct.toFixed(1), r: p.r && +p.r.toFixed(2), holdDays: p.holdDays, grade: reviewOf(p.id)?.grade || null, rightOrLucky: p.status === 'closed' ? E.verdict(p.pl, reviewOf(p.id)?.reasonRight) : null, mistakes: reviewOf(p.id)?.mistakes || [] })) }; })(),
   };
 }
 const K = {
@@ -246,7 +254,7 @@ function eventRow(e, { note = true } = {}) {
       <span class="grow" style="min-width:0"><span class="evtitle">${esc(e.title)}</span>${e.tentative ? '<span class="tagt">Tentative</span>' : ''}
       <span class="s" style="display:block;font-size:14px;color:var(--label2)">${d < 0 ? 'Past' : d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : `In ${d} days`} · ${esc(e.time)} · ${pct0(imp.exposed)} of your portfolio${imp.typicalSwing != null ? ` · typical swing ±${mv(imp.typicalSwing)}` : ''}</span></span><span class="chev" aria-hidden="true"></span></div>
     <ul class="hits">${e.tickers.map((t) => { const h = st.holdings.find((x) => x.ticker === t), s = S.stats[t]?.[e.type];
-      return `<li>${stDot(stOf[t] || 'on-track')}<b>${t}</b><span class="sec2">${E.reasonTested(h, e) ? 'Tests your reason' : 'Doesn’t test your reason'}${s ? ` · ${mv(s.meanEvent)} vs ${mv(s.meanOther)} usual` : ''}</span></li>`; }).join('')}</ul>
+      return `<li>${stDot(stOf[t] || 'no-check')}<b>${t}</b><span class="sec2">${E.reasonTested(h, e) ? 'Tests your reason' : 'Doesn’t test your reason'}${s ? ` · ${mv(s.meanEvent)} vs ${mv(s.meanOther)} usual` : ''}</span></li>`; }).join('')}</ul>
     ${note ? `<div class="ainote" data-aiwrap data-slot="${K.radar()}" data-field="events.${e.id}"></div>` : ''}</button>`;
 }
 
@@ -316,10 +324,11 @@ function entryBits(j, jr) {
     src: j.source ? 'Synced from ' + esc(j.source) : own ? 'Added by you' : 'Example' };
 }
 // ---------- alerts: computed for the demo day, nothing sent ----------
-const AK = { check: 'Check-in', event: 'Event', stop: 'Stop', move: 'Big move', filing: 'Trade', zone: 'Buy zone', watch: 'Watchlist', news: 'News' };
+const AK = { reason: 'Reason',  check: 'Check-in', event: 'Event', stop: 'Stop', move: 'Big move', filing: 'Trade', zone: 'Buy zone', watch: 'Watchlist', news: 'News' };
 function alerts() {
   const day = today(), out = [], b = E.brief(model(), day);
   const add = (o) => out.push({ ...o, id: `${o.kind}:${o.key}:${day}` });
+  for (const x of b.statuses.filter((x) => x.level === 'at-risk' || x.level === 'watch')) add({ kind: 'reason', key: x.ticker, title: x.level === 'at-risk' ? `Is your ${x.ticker} reason still true?` : `Your ${x.ticker} reason is slipping`, body: x.why, href: '#stock-' + x.ticker });
   for (const p of b.pending) add({ kind: 'check', key: p.ticker + p.event.id, title: `Did your ${p.ticker} reason hold?`, body: `${p.event.title} on ${short(p.event.date)} tested it.`, href: '#radar' });
   for (const e of linked().filter((x) => x.date >= day && E.daysBetween(day, x.date) <= 2)) {
     const tested = e.tickers.filter((t) => E.reasonTested(st.holdings.find((h) => h.ticker === t), e)), n = E.daysBetween(day, e.date);
@@ -438,10 +447,10 @@ const TAB_ICONS = { journal: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h
 const tabIcon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TAB_ICONS[k]}</svg>`;
 function welcomeSheet() {
   const step = st.wstep || 0, dots = `<div class="wdots" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>`;
-  const body = step === 0 ? `<div class="whero"><img class="wlogo-img" src="img/syft-logo.png" alt="SYFT by FLYTE Financials"><h1 id="sheet-h">Welcome to SYFT</h1><p class="sec2">SYFT keeps your trades, your reasons and what’s coming for your stocks in one place.</p></div>
-      <div class="group">${[['journal', 'Journal', 'Ideas, a buylist and every trade, with a coach that spots your patterns.'], ['today', 'Today', 'Your portfolio, how it compares with the S&P 500, and today’s report.'], ['radar', 'Syft', 'A calendar of what affects your stocks, a watchlist, and trades by insiders and Congress.']].map(([k, t, d]) => `<div class="cell">${k === 'radar' ? '<span class="wic"><img class="tabmark" src="img/syft-mark.png" alt="" style="width:22px;height:22px;margin:0"></span>' : `<span class="wic">${tabIcon(k)}</span>`}<span class="grow"><span class="t">${t}</span><span class="s" style="display:block">${d}</span></span></div>`).join('')}</div>
+  const body = step === 0 ? `<div class="whero"><img class="wlogo-img" src="img/syft-logo.png" alt="SYFT by FLYTE Financials"><h1 id="sheet-h">Welcome to SYFT</h1><p class="sec2">SYFT helps you answer one question: is my reason for owning this still true?</p></div>
+      <div class="group">${[['today', 'Today', 'Each reason checked against the number you said would prove you wrong, then your portfolio.'], ['journal', 'Journal', 'Every trade, and whether you were right or just lucky.'], ['radar', 'Syft', 'What’s coming that could test your reasons, plus a watchlist and trades by insiders and Congress.']].map(([k, t, d]) => `<div class="cell">${k === 'radar' ? '<span class="wic"><img class="tabmark" src="img/syft-mark.png" alt="" style="width:22px;height:22px;margin:0"></span>' : `<span class="wic">${tabIcon(k)}</span>`}<span class="grow"><span class="t">${t}</span><span class="s" style="display:block">${d}</span></span></div>`).join('')}</div>
       <div class="wbtns"><button type="button" class="btn primary" data-onb="demo">Explore the demo account</button><button type="button" class="btn" data-onb="fresh">Start fresh</button></div>
-      <p class="foot" style="text-align:center">The demo follows Maya, 26, who has been investing since 2018. Prices, news and filings are real.</p>`
+      <p class="foot" style="text-align:center">The demo follows Maya, 26, who has been investing since 2018. Prices, news and filings are real. Company growth numbers are samples.</p>`
     : step === 1 ? `<div class="whero"><h1 id="sheet-h">Connect your brokerage</h1><p class="sec2">SYFT reads your trades so your journal fills itself. It can never place orders.</p></div>
       <div class="group"><button type="button" class="cell" data-onb="connect"><span class="wic rh" aria-hidden="true">R</span><span class="grow"><span class="t">Robinhood</span><span class="s" style="display:block">Read-only · in this demo, connecting loads Maya’s account</span></span><span class="chev"></span></button>
         <div class="cell"><span class="wic" aria-hidden="true">＋</span><span class="grow"><span class="t">More brokerages</span><span class="s" style="display:block">Schwab, Fidelity and Webull are planned.</span></span></div></div>
@@ -615,7 +624,7 @@ const reviewOf = (id) => st.reviews[id] || (isDemo() ? S.reviews[id] : null) || 
 function posRow(p) {
   const rv = reviewOf(p.id), cls = dir(p.pl);
   return `<button type="button" class="tr" role="listitem" data-pos="${esc(p.id)}" id="pos-${esc(p.id)}">
-    <span class="tr1"><b class="tk">${esc(p.ticker)}</b>${p.setup ? `<span class="stag">${esc(p.setup)}</span>` : ''}${p.legs.some((l) => l.feeling === 'FOMO' || l.feeling === 'Scared') ? `<span class="stag warn">${esc(p.legs.find((l) => l.feeling === 'FOMO' || l.feeling === 'Scared').feeling)}</span>` : ''}</span>
+    <span class="tr1"><b class="tk">${esc(p.ticker)}</b>${p.setup ? `<span class="stag">${esc(p.setup)}</span>` : ''}${verdictOf(p) ? `<span class="vtag v-${verdictOf(p)}">${VERDICT[verdictOf(p)][0]}</span>` : ''}${p.legs.some((l) => l.feeling === 'FOMO' || l.feeling === 'Scared') ? `<span class="stag warn">${esc(p.legs.find((l) => l.feeling === 'FOMO' || l.feeling === 'Scared').feeling)}</span>` : ''}</span>
     <span class="tr2">${short(p.opened)} → ${p.closed ? short(p.closed) : 'open'} · ${p.holdDays}d · ${p.status === 'closed' ? p.bought : p.qty} sh @ ${money(p.avgEntry)}${p.status === 'closed' ? ` → ${money(p.avgExit)}` : p.last != null ? ` · now ${money(p.last)}` : ''}</span>
     <span class="trp"><b class="${cls}">${sMoney(p.pl)}</b><small class="${cls}">${p.pct == null ? '' : sPct(p.pct, 1)}${p.r != null ? ` · ${p.r >= 0 ? '+' : '−'}${Math.abs(p.r).toFixed(1)}R` : ''}</small></span>
     <span class="grade ${rv?.grade ? 'g' + rv.grade : 'none'}" aria-label="${rv?.grade ? 'Grade ' + rv.grade : 'Not reviewed'}">${rv?.grade || '—'}</span><span class="chev" aria-hidden="true"></span></button>`;
@@ -656,6 +665,7 @@ function posSheet(id) {
     <section class="section"><div class="shead"><h2>Fills</h2><span class="sec2" style="font-size:14px">${p.legs.length}</span></div><div class="group">${p.legs.map((l) => `<button type="button" class="cell" data-entry="${esc(l.id)}"><span class="side ${l.side}">${l.side === 'buy' ? 'BUY' : 'SELL'}</span><span class="grow"><span class="t">${l.shares} @ ${money(l.price)}</span><span class="s" style="display:block">${short(l.date)} · ${money(l.shares * l.price)}${l.feeling ? ' · ' + esc(l.feeling) : ''}</span></span><span class="chev"></span></button>`).join('')}</div></section>
     <section class="section"><div class="shead"><h2>Result</h2></div><div class="group">${cell('Avg entry', money(p.avgEntry))}${cell(p.status === 'closed' ? 'Avg exit' : 'Last close', p.status === 'closed' ? money(p.avgExit) : p.last != null ? money(p.last) : '—')}
       ${cell(p.status === 'closed' ? 'Realized P&amp;L' : 'Unrealized P&amp;L', `<span class="${cls}">${sMoney(p.status === 'closed' ? p.pl : p.unrealized || 0)}</span>`)}${cell('R multiple', p.r != null ? `${p.r >= 0 ? '+' : '−'}${Math.abs(p.r).toFixed(2)}R` : 'Needs a stop')}${cell('Held', `${p.holdDays} days`)}</div></section>
+    ${luckSection(p)}
     <section class="section"><div class="shead"><h2>Review</h2>${rv.grade ? `<span class="grade g${rv.grade}">${rv.grade}</span>` : ''}</div><div class="group" style="padding:14px 16px;display:grid;gap:14px">
       <div><p class="lab" style="margin-bottom:8px">Grade your process, not the result</p><div class="seg" role="group" aria-label="Grade">${['A', 'B', 'C', 'D', 'F'].map((g) => `<button type="button" data-grade="${esc(id)}|${g}" aria-pressed="${rv.grade === g}">${g}</button>`).join('')}</div></div>
       <div><p class="lab" style="margin-bottom:8px">Mistakes</p><div class="chips">${S.MISTAKES.map((m) => `<button type="button" class="chip" data-mistake="${esc(id)}|${esc(m)}" aria-pressed="${rv.mistakes.includes(m)}">${esc(m)}</button>`).join('')}</div></div>
@@ -713,6 +723,7 @@ const views = {
     const prof = E.riskProfile(st.plan.answers || [])?.profile, rk = E.riskCheck(E.portfolioSeries(st.holdings, D, C, day, '3M'), E.rebase(E.portfolioSeries(st.holdings, D, C, day, '3M'), D, C.SPY));
     const nextUp = S.calendar.filter((c) => c.date >= day).map((c) => ({ c, h: E.calendarHits(c, st.holdings, st.watch.map((x) => x.ticker)) })).filter((x) => x.h.direct.length).slice(0, 5);
     return `<div class="ptitle"><div><h1>Today</h1><p class="sub">${fmtDay(day, { weekday: 'long', month: 'long', day: 'numeric' })}</p></div><button type="button" class="navbtn" data-newtrade><span aria-hidden="true" style="font-size:20px;line-height:1">＋</span>Trade</button></div>
+      ${st.holdings.length ? reasonBoard() : ''}
       <div class="cols tcols"><div>
         <section class="hero"><p class="cap">Investing</p><p class="val" id="pf-value">${money(pt.value)}</p>
           ${pt.stale ? `<p class="chg sec2">No new prices for ${short(day)} in the demo · ${short(pt.date)} close</p>` : `<p class="chg ${dir(pt.chg)}">${arrow(pt.chg)} ${sMoney(pt.chg)} (${sPct(pt.pct)}) <span class="sec2">Today</span></p>`}
@@ -774,6 +785,7 @@ const views = {
       </div></div>
       </section>` : `      <section class="section" id="j-coach"><div class="group"><a class="cell coachc" href="#coach" data-coach><span class="ic" aria-hidden="true">✦</span><span class="grow"><span class="t">Syft’s report</span><span class="s" style="display:block"><span data-slot="${esc(K.journal())}" data-field="report.summary" class="coachsum"></span><span class="coachoff">Patterns in your ${js.n} closed trades: setups, feelings, stops and hold times.</span></span></span><span class="chev"></span></a></div>
         ${aiOff('Claude writes your Syft report, research guides for your ideas and a note on every entry')}</section>
+      ${luckBoard(closed)}
       <section class="section" id="j-ideas"><div class="shead"><h2>Ideas</h2><a class="link" href="#new" data-newbtn style="font-size:15px">＋ New idea</a></div>
         <div class="group">${ideas.map((j) => entryRow(j, jr)).join('') || '<div class="cell"><span class="sec2">No ideas yet. Tap New idea to write one down.</span></div>'}</div></section>
       <section class="section"><div class="group"><div class="cell sync"><span class="ic" aria-hidden="true">↻</span><span class="grow"><span class="t">${isDemo() ? 'Synced with Robinhood' : 'Brokerage not connected'}</span><span class="s" style="display:block">${isDemo() ? '' : 'Log trades with ＋ New for now. '}Fills arrive automatically and are grouped into trades. Tap a trade to add your plan, grade it and tag mistakes. (Simulated in this demo.)</span></span></div></div></section>
@@ -792,7 +804,7 @@ const views = {
       : b.today.length || stale || !top ? b.headline : `${top.name} ${top.dc.pct < 0 ? 'fell' : 'rose'} ${Math.abs(top.dc.pct).toFixed(1)}%, ${ratioText(top.ratio)} its usual move.`;
     const prompts = b.pending.map((p) => `<div class="cell" style="flex-wrap:wrap"><span class="grow"><span class="t">Did your ${p.ticker} reason hold?</span><span class="s" style="display:block">${esc(p.event.title)} on ${short(p.event.date)} tested “${esc(st.holdings.find((h) => h.ticker === p.ticker).reason.because)}”</span></span>
       <span style="display:flex;gap:8px"><button type="button" class="btn small" data-check="${p.ticker}|${p.event.id}|holds">Still holds</button><button type="button" class="btn small" data-check="${p.ticker}|${p.event.id}|broken">It broke</button></span></div>`).join('');
-    const broken = b.statuses.filter((s) => s.level === 'at-risk' && !s.event).map((s) => `<button type="button" class="cell" data-stock="${s.ticker}"><span class="grow"><span class="t">${s.ticker}: reason marked broken</span><span class="s" style="display:block">Review it on the ${s.ticker} page.</span></span>${stDot('at-risk')}<span class="chev"></span></button>`).join('');
+    const broken = b.statuses.filter((s) => s.level === 'at-risk').map((s) => `<button type="button" class="cell" data-stock="${s.ticker}"><span class="grow"><span class="t">${s.ticker}: your reason may no longer be true</span><span class="s" style="display:block">${esc(s.why)}</span></span>${stDot('at-risk')}<span class="chev"></span></button>`).join('');
     const missing = b.missingReasons.map((t) => `<button type="button" class="cell" data-stock="${t}"><span class="grow"><span class="t">Add your ${t} reason</span><span class="s" style="display:block">Syft can’t check a stock without one.</span></span><span class="chev"></span></button>`).join('');
     const maxPct = Math.max(...mvs.map((m) => Math.max(Math.abs(m.dc.pct), m.usual?.mean || 0)), 1);
     const f = ['all', 'following', 'politician', 'insider'].includes(st.feed) ? st.feed : 'all';
@@ -863,6 +875,66 @@ const views = {
   },
 };
 
+// ---------- the main question: is my reason for owning this still true? ----------
+const nextTest = (h) => linked().find((e) => e.date >= today() && E.reasonTested(h, e));
+const sampleNote = (m) => (m && !m.own ? '<p class="samp">Sample numbers for the demo, not real company results.</p>' : '');
+function reasonBoard() {
+  const list = E.brief(model(), today()).statuses, n = (l) => list.filter((s) => s.level === l).length, say = (k, one, many) => (k ? `${k} ${k === 1 ? one : many}` : null);
+  const sum = [say(n('at-risk'), 'reason may be broken', 'reasons may be broken'), say(n('watch'), 'is slipping', 'are slipping'), say(n('on-track'), 'still holds', 'still hold'), say(n('no-check'), 'isn’t checked yet', 'aren’t checked yet')].filter(Boolean);
+  return `<section class="section board" id="t-reasons"><div class="shead"><h2>Is my reason for owning this still true?</h2></div><p class="sec2 bsum">${listAnd(sum)}.</p>
+    <div class="group">${list.map((s) => { const h = st.holdings.find((x) => x.ticker === s.ticker), nt = nextTest(h);
+      return `<button type="button" class="cell brow" data-stock="${s.ticker}"><b class="btk">${s.ticker}</b><span class="grow"><span class="t">${h.reason.because ? `“${esc(h.reason.because)}”` : 'No reason yet'}</span><span class="s" style="display:block">${esc(s.why)}${nt ? ` Next test: ${esc(nt.title)}, ${short(nt.date)}.` : ''}</span></span>${stDot(s.level)}<span class="chev"></span></button>`; }).join('')}</div>
+    ${isDemo() ? '<p class="samp">Company numbers here are samples for the demo, not real results.</p>' : ''}</section>`;
+}
+function checkBox(h, s) {
+  const c = s?.check, m = s?.metric; if (!c) return `<div class="entry"><p class="sec2" style="font-size:15px">${esc(s?.why || '')}${(S.METRICS[h.ticker] || []).length ? ' Tap Edit reason to add one.' : ' The demo has no sample numbers for this stock.'}</p></div>`;
+  return `<div class="entry"><p class="lab">Syft checks</p><p class="t">Wrong if ${esc(lc(E.ruleText(h.reason.rule, m)))}</p>
+    <div class="reads">${c.rows.map((r) => `<div class="${r.miss ? 'miss' : 'pass'}"><b>${E.fmtMetric(m, r.v)}</b><span>${esc(r.label)}</span><small>${r.miss ? 'Crossed' : 'OK'}</small></div>`).join('')}</div>${sampleNote(m)}</div>`;
+}
+const priceOn = (t) => (d) => { const i = E.sessionIndex(D, d); if (C[t] && i >= 0) return C[t][i]; return allEntries().find((e) => e.ticker === t && e.date === d && e.price)?.price ?? null; };
+const firstVersion = (h) => { const b = allEntries().filter((e) => e.ticker === h.ticker && e.side === 'buy').sort((a, c) => (a.date < c.date ? -1 : 1))[0]; return { date: b?.date || today(), because: h.reason.because, wrongIf: h.reason.wrongIf, rule: h.reason.rule || null }; };
+function historyBox(h) {
+  const v = E.reasonHistory(h.reason.history, priceOn(h.ticker)); if (v.length < 2) return '';
+  const m = (r) => (S.METRICS[h.ticker] || []).find((x) => x.id === r?.metric), sample = isDemo() && JSON.stringify(h.reason.history) === JSON.stringify(S.holdings.find((x) => x.ticker === h.ticker)?.reason.history);
+  return `<div class="entry"><p class="lab">How your reason has changed</p><ol class="hist">${v.map((x, i) => `<li class="${x.afterDrop ? 'flag' : ''}"><span class="hd">${fmtDay(x.date, { month: 'short', day: 'numeric', year: 'numeric' })}${i === v.length - 1 ? ' · now' : ''}</span>
+      <p>“${esc(x.because)}”</p>${x.rule && m(x.rule) ? `<p class="sec2">Wrong if ${esc(lc(E.ruleText(x.rule, m(x.rule))))}</p>` : ''}
+      ${x.move != null ? `<p class="${x.afterDrop ? 'warnl' : 'sec2'}">${h.ticker} ${x.move < 0 ? 'fell' : 'rose'} ${Math.abs(x.move).toFixed(0)}% before this change.${x.loosened ? ' You also made the line easier to pass.' : ''}${x.afterDrop ? ' Did the facts change, or just the price?' : ''}</p>` : x.loosened ? '<p class="sec2">You made the line easier to pass.</p>' : ''}</li>`).reverse().join('')}</ol>${sample ? '<p class="samp">Sample edits. The price moves are real closing prices.</p>' : ''}</div>`;
+}
+function ruleFields(h) {
+  const ms = S.METRICS[h.ticker] || [], r = h.reason.rule; if (!ms.length) return '';
+  return `<fieldset class="rulef"><legend class="lab">Number for Syft to check</legend>
+    <select name="metric" aria-label="Number">${ms.map((m) => `<option value="${m.id}" ${r?.metric === m.id ? 'selected' : ''}>${esc(m.label)}</option>`).join('')}<option value="" ${r ? '' : 'selected'}>None</option></select>
+    <select name="op" aria-label="Direction">${['below', 'above'].map((o) => `<option ${r?.op === o ? 'selected' : ''}>${o}</option>`).join('')}</select>
+    <input name="value" type="number" step="any" inputmode="decimal" aria-label="Your line" aria-describedby="err-value" value="${r?.value ?? ''}" placeholder="30">
+    <select name="periods" aria-label="How many in a row">${[1, 2, 3, 4].map((n) => `<option value="${n}" ${(r?.periods || 1) === n ? 'selected' : ''}>${n} in a row</option>`).join('')}</select></fieldset><p class="ferr" id="err-value" hidden></p>`;
+}
+function editNote(h) {
+  const last = (h.reason.history || []).at(-1) || firstVersion(h), a = priceOn(h.ticker)(last.date), b = lastClose(h.ticker), mvp = a && b ? (b / a - 1) * 100 : null;
+  return mvp != null && mvp <= -5 ? `<p class="warnl" style="margin-top:8px">${h.ticker} is down ${Math.abs(mvp).toFixed(0)}% since you wrote this. Change it only if the facts changed, not the price.</p>` : '';
+}
+
+// ---------- right or lucky ----------
+const VERDICT = { right: ['Right', 'You made money and your reason came true.'], lucky: ['Lucky', 'You made money, but not for the reason you gave.'], unlucky: ['Unlucky', 'Your reason came true, but the trade still lost.'], wrong: ['Wrong', 'Your reason didn’t come true and the trade lost.'] };
+const verdictOf = (p) => (p.status === 'closed' ? E.verdict(p.pl, reviewOf(p.id)?.reasonRight) : null);
+function vsMarket(p) {
+  const at = (t, d) => (C[t] && E.sessionIndex(D, d) >= 0 ? C[t][E.sessionIndex(D, d)] : null), a = at('SPY', p.opened), b = at('SPY', p.closed);
+  return a && b && p.ticker !== 'SPY' && p.pct != null ? `${p.ticker} ${sPct(p.pct, 1)} · S&amp;P 500 ${sPct((b / a - 1) * 100, 1)} over the same days.` : '';
+}
+function luckSection(p) {
+  if (p.status !== 'closed') return '';
+  const v = verdictOf(p), cur = reviewOf(p.id)?.reasonRight, mk = vsMarket(p);
+  return `<section class="section" id="luck"><div class="shead"><h2>Right or lucky?</h2>${v ? `<span class="vtag v-${v}">${VERDICT[v][0]}</span>` : ''}</div><div class="group" style="padding:14px 16px;display:grid;gap:10px">
+    <p class="thesis" style="margin:0">“${esc(p.why)}”</p><p class="lab">Did this reason come true?</p>
+    <div class="seg" role="group" aria-label="Did your reason come true?">${[['yes', 'Yes'], ['no', 'No']].map(([k, l]) => `<button type="button" data-luck="${esc(p.id)}|${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>
+    <p class="sec2" style="font-size:15px">${v ? VERDICT[v][1] : 'Judge the reason, not the profit.'}${mk ? ` ${mk}` : ''}</p></div></section>`;
+}
+function luckBoard(closed) {
+  if (!closed.length) return '';
+  const g = Object.fromEntries(Object.keys(VERDICT).map((k) => [k, closed.filter((p) => verdictOf(p) === k)])), left = closed.filter((p) => !verdictOf(p)).length, wins = g.right.length + g.lucky.length;
+  return `<section class="section" id="j-luck"><div class="shead"><h2>Right or lucky?</h2></div><div class="luck">${Object.entries(VERDICT).map(([k, [l]]) => `<div class="v-${k}"><b>${g[k].length}</b><span>${l}</span><small>${g[k].map((p) => p.ticker).join(', ') || '—'}</small></div>`).join('')}</div>
+    <p class="sec2" style="font-size:14px;margin-top:8px">${wins ? `${g.right.length} of ${wins} winning trade${wins === 1 ? '' : 's'} won for the reason you gave.` : 'Open a closed trade to judge its reason.'}${left ? ` ${left} not judged yet.` : ''}</p></section>`;
+}
+
 // ---------- sheets ----------
 const BG = () => [$('#view'), $('.nav'), $('.disc')];
 function openSheet(html, { title = '', act = '', chat = false } = {}) {
@@ -886,21 +958,21 @@ function stockSheet(t) {
   openSheet(`<section class="hero"><p class="cap">${esc(h.name)}</p><h1 class="val" id="sheet-h">${dc ? money(dc.close) : '—'}</h1>
       ${dc && !dc.stale ? `<p class="chg ${dir(dc.pct)}">${arrow(dc.pct)} ${sMoney(dc.chg)} (${sPct(dc.pct)}) <span class="sec2">Today</span></p>` : `<p class="chg sec2">${short(dc?.date)} close</p>`}
       <p class="chg ${dir(rc)}">${arrow(rc)} ${sMoney(rc)} (${sPct(rp)}) <span class="sec2">${RANGE_WORD[st.srange]}</span></p>${lineSvg(ser, dir(rc))}${rangeSeg('srange')}</section>
+    <section class="section"><div class="shead"><h2>Is your reason still true?</h2>${s ? stDot(s.level) : ''}</div><div class="group">
+      ${h.reason.because ? `<div class="entry"><p class="thesis" style="margin-top:0">“${esc(h.reason.because)}”</p>${h.reason.wrongIf ? `<p class="wrongif">In your words: wrong if ${esc(lc(h.reason.wrongIf))}</p>` : ''}</div>${checkBox(h, s)}${historyBox(h)}` : '<div class="cell"><span class="sec2">No reason yet. Add one so Syft can check it.</span></div>'}
+      <details class="entry" ${h.reason.because ? '' : 'open'}><summary class="link" style="list-style:none;cursor:pointer">${h.reason.because ? 'Edit reason' : 'Add your reason'}</summary>
+        <form class="form" data-edit="${t}" novalidate style="margin-top:8px"><div class="group" style="background:var(--fill2)">
+          <label class="cell stack"><span class="lab">I own it because</span><textarea name="because" maxlength="200" aria-describedby="err-because">${esc(h.reason.because)}</textarea></label>
+          <label class="cell stack"><span class="lab">I’m wrong if</span><textarea name="wrongIf" maxlength="200">${esc(h.reason.wrongIf)}</textarea></label></div>
+          <p class="ferr" id="err-because" hidden></p>${ruleFields(h)}${editNote(h)}
+          <div class="seg" role="radiogroup" aria-label="Reason status" style="margin-top:10px">${['holds', 'broken'].map((v) => `<button type="button" data-rstate="${v}" aria-pressed="${(h.reason.state || 'holds') === v}">${v === 'holds' ? 'Still holds' : 'Broken'}</button>`).join('')}</div>
+          <input type="hidden" name="state" value="${h.reason.state || 'holds'}">
+          <button class="btn primary" type="submit" style="margin-top:12px">Save reason</button></form></details></div></section>
     ${stockActions(t)}
     <section class="section"><div class="shead"><h2>Your position</h2></div><div class="group">
       <div class="cell"><span class="grow">Shares</span><b class="num">${h.shares}</b></div><div class="cell"><span class="grow">Market value</span><b class="num">${dc ? money(dc.close * h.shares) : '—'}</b></div>
       <div class="cell"><span class="grow">Average cost</span><b class="num">${avg ? money(avg) : '—'}</b></div><div class="cell"><span class="grow">Total return</span><b class="num ${tr == null ? '' : dir(tr)}">${tr == null ? '—' : `${sMoney(tr)} (${sPct((dc.close / avg - 1) * 100, 1)})`}</b></div></div>
       </section>
-    <section class="section"><div class="shead"><h2>Your reason</h2>${s ? stDot(s.level) : ''}</div><div class="group">
-      ${h.reason.because ? `<div class="entry"><p class="thesis" style="margin-top:0">“${esc(h.reason.because)}”</p><p class="wrongif">Wrong if ${esc(lc(h.reason.wrongIf)) || '…'}</p>${s ? `` : ''}</div>` : '<div class="cell"><span class="sec2">No reason yet. Add one so Syft can check it.</span></div>'}
-      <details class="entry" ${h.reason.because ? '' : 'open'}><summary class="link" style="list-style:none;cursor:pointer">${h.reason.because ? 'Edit reason' : 'Add your reason'}</summary>
-        <form class="form" data-edit="${t}" novalidate style="margin-top:8px"><div class="group" style="background:var(--fill2)">
-          <label class="cell stack"><span class="lab">I own it because</span><textarea name="because" maxlength="200" aria-describedby="err-because">${esc(h.reason.because)}</textarea></label>
-          <label class="cell stack"><span class="lab">I’m wrong if</span><textarea name="wrongIf" maxlength="200">${esc(h.reason.wrongIf)}</textarea></label></div>
-          <p class="ferr" id="err-because" hidden></p>
-          <div class="seg" role="radiogroup" aria-label="Reason status" style="margin-top:10px">${['holds', 'broken'].map((v) => `<button type="button" data-rstate="${v}" aria-pressed="${(h.reason.state || 'holds') === v}">${v === 'holds' ? 'Still holds' : 'Broken'}</button>`).join('')}</div>
-          <input type="hidden" name="state" value="${h.reason.state || 'holds'}">
-          <button class="btn primary" type="submit" style="margin-top:12px">Save reason</button></form></details></div></section>
     <section class="section">${aiCard('The other side', K.other(t))}${aiOff('Claude writes the case against your reason here')}</section>
     ${ideas.length ? `<section class="section"><div class="shead"><h2>Your ideas</h2></div><div class="group">${ideas.map((j) => `<div class="entry"><p class="thesis" style="margin-top:0">“${esc(j.why)}”</p><p class="wrongif">${short(j.date)}</p></div>`).join('')}</div></section>` : ''}
     <section class="section"><div class="shead"><h2>Coming up</h2></div><div class="group">${evs.map((e) => eventRow(e, { note: false })).join('') || '<div class="cell"><span class="sec2">Nothing scheduled in the demo data.</span></div>'}</div></section>
@@ -938,7 +1010,7 @@ function outsideSheet(t) {
 function newsSheet(id) {
   const n = S.news.find((x) => x.id === id && x.t <= endOfDay(today())); if (!n) return false;
   const h = st.holdings.find((x) => x.ticker === n.ticker), r = C[n.ticker] && E.newsReaction(D, C[n.ticker], n.t, today()), u = C[n.ticker] && E.usualDailyMove(D, C[n.ticker], today());
-  const lvl = Object.fromEntries(E.brief(model(), today()).statuses.map((x) => [x.ticker, x.level]))[n.ticker] || 'on-track';
+  const lvl = Object.fromEntries(E.brief(model(), today()).statuses.map((x) => [x.ticker, x.level]))[n.ticker] || 'no-check';
   const evs = linked().filter((e) => e.date >= today() && e.tickers.includes(n.ticker)), more = S.news.filter((x) => x.ticker === n.ticker && x.id !== n.id && x.t <= endOfDay(today()));
   const when = new Date(n.t).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
   openSheet(`<section class="hero"><p class="cap">${esc(n.publisher)} · ${esc(when)} ET</p><h1 class="val" style="font-size:28px;line-height:34px" id="sheet-h">${esc(n.title)}</h1></section>
@@ -1117,7 +1189,7 @@ function prefill(f) {
   else { if (f.price.dataset.auto) f.price.value = ''; delete f.price.dataset.auto; hint.textContent = C[t] ? 'No close for that date in the demo (weekend, holiday or outside the data). Enter your price.' : 'Enter the price you paid or received.'; }
 }
 document.addEventListener('click', (ev) => {
-  const t = ev.target.closest('[data-wipreset],[data-jtab],[data-quiz],[data-quizback],[data-quizretake],[data-calev],[data-ff],[data-bell],[data-watch],[data-onb],[data-onbwatch],[data-buy],[data-buynew],[data-buylog],[data-buyedit],[data-buydel],[data-newtrade],[data-welcome],[data-cal],[data-calnav],[data-news],[data-pos],[data-grade],[data-mistake],[data-ev],[data-stock],[data-person],[data-entry],[data-check],[data-follow],[data-feed],[data-rtab],[data-jf],[data-otab],[data-range],[data-airefresh],[data-q],[data-del],[data-reset],[data-ntype],[data-nside],[data-rstate],[data-askbtn],[data-newbtn]');
+  const t = ev.target.closest('[data-wipreset],[data-jtab],[data-quiz],[data-quizback],[data-quizretake],[data-calev],[data-ff],[data-bell],[data-watch],[data-onb],[data-onbwatch],[data-buy],[data-buynew],[data-buylog],[data-buyedit],[data-buydel],[data-newtrade],[data-welcome],[data-cal],[data-calnav],[data-news],[data-pos],[data-grade],[data-luck],[data-mistake],[data-ev],[data-stock],[data-person],[data-entry],[data-check],[data-follow],[data-feed],[data-rtab],[data-jf],[data-otab],[data-range],[data-airefresh],[data-q],[data-del],[data-reset],[data-ntype],[data-nside],[data-rstate],[data-askbtn],[data-newbtn]');
   if (!t) return;
   const d = t.dataset;
   const openFrom = (hash, sel) => { ev.preventDefault(); if (location.hash.slice(1) !== hash) { opener = sel; inApp = true; location.hash = hash; } };
@@ -1171,6 +1243,7 @@ document.addEventListener('click', (ev) => {
     rerender(); document.querySelector(`[data-calnav="${d.calnav}"]`)?.focus();
   }
   else if (d.pos) openFrom('pos-' + d.pos, `#view [data-pos="${d.pos}"]`);
+  else if (d.luck) { const [id, v] = d.luck.split('|'); st.reviews[id] = { grade: null, mistakes: [], lesson: '', ...reviewOf(id), reasonRight: v }; save(); rerender(); document.querySelector(`[data-luck="${CSS.escape(d.luck)}"]`)?.focus(); }
   else if (d.grade) { const [id, g] = d.grade.split('|'), rv = { mistakes: [], lesson: '', ...reviewOf(id) }; st.reviews[id] = { ...rv, grade: g }; save(); rerender(); $(`[data-grade="${id}|${g}"]`)?.focus(); toast(`Graded ${g}.`); }
   else if (d.mistake) { const [id, m] = d.mistake.split('|'), rv = { grade: null, lesson: '', mistakes: [], ...reviewOf(id) }, has = rv.mistakes.includes(m); st.reviews[id] = { ...rv, mistakes: has ? rv.mistakes.filter((x) => x !== m) : [...rv.mistakes, m] }; save(); rerender(); document.querySelector(`[data-mistake="${CSS.escape(d.mistake)}"]`)?.focus(); }
   else if (d.news) openFrom('news-' + d.news, `#view [data-news="${d.news}"]`);
@@ -1216,7 +1289,12 @@ document.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const h = st.holdings.find((x) => x.ticker === f.dataset.edit), fd = new FormData(f), because = fd.get('because').trim();
     if (!because) { fieldError(f, 'because', 'Write one line on why you own it.'); return; }
-    h.reason = { ...h.reason, because, wrongIf: fd.get('wrongIf').trim(), state: fd.get('state') }; save(); rerender(); toast(`Saved your ${h.ticker} reason.`);
+    const mid = fd.get('metric'), raw = String(fd.get('value') ?? '').trim(), wrongIf = fd.get('wrongIf').trim();
+    if (mid && (raw === '' || !Number.isFinite(Number(raw)))) { fieldError(f, 'value', 'Enter the number that would prove you wrong.'); return; }
+    const rule = mid ? { metric: mid, op: fd.get('op'), value: Number(raw), periods: Number(fd.get('periods')) } : null, old = h.reason;
+    const changed = old.because !== because || (old.wrongIf || '') !== wrongIf || JSON.stringify(old.rule || null) !== JSON.stringify(rule);
+    const history = !changed ? old.history : [...(old.history || (old.because ? [firstVersion(h)] : [])), { date: today(), because, wrongIf, rule }];
+    h.reason = { ...old, because, wrongIf, rule, history, state: fd.get('state') }; save(); rerender(); toast(`Saved your ${h.ticker} reason.`);
   } else if (f.matches('form[data-new]')) {
     ev.preventDefault();
     const fd = new FormData(f), type = st.draft?.type || 'idea';

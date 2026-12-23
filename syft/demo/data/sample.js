@@ -29,18 +29,36 @@ export const prices = Object.fromEntries(Object.entries(ALL_CLOSES).map(([t, c])
 
 export const holdings = [
   { ticker: 'SPY', name: 'S&P 500 ETF', shares: 10,
-    reason: { because: 'The whole US market grows over decades.', wrongIf: 'I need this money within a few years.', tests: ['macro:cpi', 'macro:fomc', 'macro:jobs'], state: 'holds', checks: {} } },
+    reason: { because: 'The whole US market grows over decades.', wrongIf: 'I need this money within a few years.', rule: { metric: 'years', op: 'below', value: 3, periods: 1 }, tests: ['macro:cpi', 'macro:fomc', 'macro:jobs'], state: 'holds', checks: {} } },
   { ticker: 'AAPL', name: 'Apple', shares: 20,
-    reason: { because: 'iPhone users keep paying for services.', wrongIf: 'Services revenue stops growing.', tests: ['earnings'], state: 'holds', checks: {} } },
+    reason: { because: 'iPhone users keep paying for services.', wrongIf: 'Services revenue stops growing quickly.', rule: { metric: 'services', op: 'below', value: 5, periods: 2 }, tests: ['earnings'], state: 'holds', checks: {} } },
   { ticker: 'MSFT', name: 'Microsoft', shares: 8,
-    reason: { because: 'Azure and Copilot keep growing.', wrongIf: 'Azure growth slows for two quarters in a row.', tests: ['earnings'], state: 'holds', checks: {} } },
+    reason: { because: 'Azure and Copilot keep growing.', wrongIf: 'Azure growth slows for two quarters in a row.', rule: { metric: 'azure', op: 'below', value: 30, periods: 2 },
+      // Sample edits. Syft compares each one with the real closing prices on those dates.
+      history: [
+        { date: '2019-06-28', because: 'Cloud is becoming Microsoft’s main business.', wrongIf: '', rule: null },
+        { date: '2026-11-13', because: 'Azure keeps growing fast.', wrongIf: 'Azure growth slows.', rule: { metric: 'azure', op: 'below', value: 38, periods: 1 } },
+        { date: '2026-12-15', because: 'Azure and Copilot keep growing.', wrongIf: 'Azure growth slows for two quarters in a row.', rule: { metric: 'azure', op: 'below', value: 30, periods: 2 } },
+      ], tests: ['earnings'], state: 'holds', checks: {} } },
   { ticker: 'AMZN', name: 'Amazon', shares: 10,
-    reason: { because: 'AWS and ads keep lifting profits.', wrongIf: 'AWS growth stalls.', tests: ['earnings', 'macro:retail'], state: 'holds', checks: {} } },
+    reason: { because: 'AWS and ads keep lifting profits.', wrongIf: 'AWS growth stalls.', rule: { metric: 'aws', op: 'below', value: 15, periods: 2 }, tests: ['earnings', 'macro:retail'], state: 'holds', checks: {} } },
   { ticker: 'COST', name: 'Costco', shares: 3,
-    reason: { because: 'Shoppers stick with Costco when prices rise.', wrongIf: 'Members cut back when inflation bites.', tests: ['earnings', 'macro:cpi', 'macro:retail'], state: 'holds', checks: {} } },
+    reason: { because: 'Shoppers stick with Costco when prices rise.', wrongIf: 'Members cut back when inflation bites.', rule: { metric: 'comps', op: 'below', value: 4, periods: 2 }, tests: ['earnings', 'macro:cpi', 'macro:retail'], state: 'holds', checks: {} } },
   { ticker: 'META', name: 'Meta Platforms', shares: 6,
-    reason: { because: 'Ads keep growing while AI spending pays off.', wrongIf: 'Ad revenue growth slows sharply.', tests: ['earnings'], state: 'holds', checks: {} } },
+    reason: { because: 'Ads keep growing while AI spending pays off.', wrongIf: 'Ad revenue growth slows sharply.', rule: { metric: 'ads', op: 'below', value: 15, periods: 2 }, tests: ['earnings'], state: 'holds', checks: {} } },
 ];
+
+// Numbers a "wrong if" can be checked against. SAMPLE READINGS, made up to show how the check works. They are not company results.
+// `own: true` means the owner supplies the number.
+const q3 = (a, b, c) => [{ label: '2 quarters ago', v: a }, { label: 'Last quarter', v: b }, { label: 'Latest quarter', v: c }];
+export const METRICS = {
+  SPY: [{ id: 'years', label: 'Years until I need this money', unit: '', per: 'check', own: true, readings: [{ label: 'My answer', v: 12 }] }],
+  AAPL: [{ id: 'services', label: 'Services revenue growth', unit: '%', per: 'quarter', readings: q3(12, 11, 12) }],
+  MSFT: [{ id: 'azure', label: 'Azure growth', unit: '%', per: 'quarter', readings: q3(37, 36, 35) }],
+  AMZN: [{ id: 'aws', label: 'AWS growth', unit: '%', per: 'quarter', readings: q3(18, 19, 20) }],
+  COST: [{ id: 'comps', label: 'Same-store sales growth', unit: '%', per: 'quarter', readings: q3(5, 3.5, 3) }],
+  META: [{ id: 'ads', label: 'Ad revenue growth', unit: '%', per: 'quarter', readings: q3(21, 18, 14) }],
+};
 
 export const events = [
   { id: 'cpi-2027-01', type: 'cpi', date: '2027-01-13', time: '8:30 AM ET', tentative: false,
@@ -149,10 +167,10 @@ export const journal = [
 ];
 // Example reviews the owner wrote after closing trades, keyed by the position's first buy.
 export const reviews = {
-  j11: { grade: 'C', mistakes: ['Chased'], lesson: 'Bought after the run, not before it. Stop kept it small.' },
-  j12: { grade: 'A', mistakes: [], lesson: 'Exiting before earnings kept the gain; it fell after the report.' },
-  j13: { grade: 'D', mistakes: ['No stop', 'Bought on hype', 'Panic sold'], lesson: 'Write the exit before I enter, even on small trades.' },
-  j16: { grade: 'A', mistakes: [], lesson: 'Plan, stop and target, and I followed all three.' },
+  j11: { grade: 'C', reasonRight: 'no', mistakes: ['Chased'], lesson: 'Bought after the run, not before it. Stop kept it small.' },
+  j12: { grade: 'A', reasonRight: 'yes', mistakes: [], lesson: 'Exiting before earnings kept the gain; it fell after the report.' },
+  j13: { grade: 'D', reasonRight: 'no', mistakes: ['No stop', 'Bought on hype', 'Panic sold'], lesson: 'Write the exit before I enter, even on small trades.' },
+  j16: { grade: 'A', reasonRight: 'no', mistakes: [], lesson: 'Plan, stop and target, and I followed all three.' },
 };
 export const SETUPS = ['Momentum', 'Earnings run-up', 'Earnings', 'Buy the dip', 'Bounce', 'Insider buying', 'Long-term', 'Hype', 'Other'];
 export const MISTAKES = ['No plan', 'No stop', 'Chased', 'Bought on hype', 'Oversized', 'Sold too early', 'Held too long', 'Panic sold', 'Moved my stop'];
