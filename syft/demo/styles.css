@@ -35,7 +35,9 @@ h1,h2,h3,p{margin:0}
 .up{color:var(--green-ink)}.down{color:var(--red-ink)}
 
 /* ---------- navigation ---------- */
-.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:12px;height:var(--top-h);padding:0 16px;background:var(--bar);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-bottom:.5px solid var(--sep)}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;display:flex;align-items:center;gap:12px;height:var(--top-h);padding:0 16px;border-bottom:.5px solid var(--sep)}
+/* The blur sits on ::before: on .nav itself it would pin the fixed phone tab bar to the header instead of the screen. */
+.nav::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.14em;font-size:14px}
 .brand .dot{width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--tint-strong),#3b2a7a);position:relative}
 .brand .dot::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--gold)}
@@ -612,3 +614,7 @@ form[data-lesson] textarea{font:inherit;font-size:15px;color:var(--label);backgr
 .brandh{display:flex;align-items:center;gap:12px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:.16em;color:#e8c77a}
 .brandh img{width:44px;height:44px;border-radius:11px;object-fit:cover}
 .tabs .tabmark{margin:0;width:20px;height:20px}
+/* Phone header: everything fits from 320px up */
+@media (max-width:600px){.nav{gap:6px;padding:0 10px}.nav .right{gap:0}.nav .brand .ffr{display:none}.daypick select{width:92px;max-width:none;text-overflow:ellipsis}.nav .navbtn{padding:8px 6px}}
+@media (max-width:360px){.nav{gap:4px;padding:0 6px}.demopill{margin-left:2px}.nav .navbtn{padding:8px 4px}.seg{overflow-x:auto;scrollbar-width:none}.daypick select{width:84px;padding-left:10px}}
+@media (max-width:599px){.cal .chipc,.cal .cmore{display:none}}

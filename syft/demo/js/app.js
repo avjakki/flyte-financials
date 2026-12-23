@@ -42,8 +42,13 @@ const allEntries = () => [...(isDemo() ? [...S.journal, ...S.ideas] : []), ...st
 const entries = () => allEntries().filter((j) => j.date <= today());  // nothing from after the demo day
 const trades = () => entries().filter((j) => j.side === 'buy' || j.side === 'sell');
 const lastClose = (t) => (C[t] ? C[t][Math.max(0, E.sessionIndex(D, today()))] : null);
-const model = () => ({ holdings: st.holdings, events: S.events, stats: S.stats });
-const linked = () => E.linkEvents(S.events, st.holdings, S.stats);
+// The demo's detailed events plus every economic release on the market calendar. linkEvents then keeps the ones that affect a holding.
+const etTime = (t) => t.replace(/^(\d+:\d+)([ap])$/, (_, hm, ap) => `${hm} ${ap.toUpperCase()}M ET`);
+const EVENTS = [...S.calendar.filter((c) => c.kind === 'macro' && !c.event)
+  .map((c) => ({ id: c.id, type: c.type, date: c.date, time: etTime(c.time), tentative: !!c.confirm, title: c.title, explain: c.what })), ...S.events];
+const listAnd = (xs) => (xs.length < 3 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`);
+const model = () => ({ holdings: st.holdings, events: EVENTS, stats: S.stats });
+const linked = () => E.linkEvents(EVENTS, st.holdings, S.stats);
 const W = () => !st.holdings.length ? {} : E.weights(st.holdings, Object.fromEntries(st.holdings.map((h) => [h.ticker, lastClose(h.ticker)])));
 const person = (id) => S.people.find((p) => p.id === id);
 const nameOf = (t) => st.holdings.find((h) => h.ticker === t)?.name || S.UNIVERSE.find((u) => u.ticker === t)?.name || t;
@@ -794,7 +799,7 @@ const views = {
     const ahead = linked().filter((e) => e.date > day), todays = linked().filter((e) => e.date === day), past = linked().filter((e) => e.date < day && E.daysBetween(e.date, day) <= 45), w = W();
     const byDate = [...todays, ...ahead].reduce((a, e) => ((a[e.date] = a[e.date] || []).push(e), a), {});
     const busy = Object.entries(byDate).map(([d, es]) => [d, es, [...new Set(es.flatMap((e) => e.tickers))].reduce((s, t) => s + (w[t] || 0), 0)]).filter(([, es, sh]) => es.length > 1 && sh >= 0.25)
-      .map(([d, es, sh]) => `<div class="cell"><span class="grow"><span class="t">Busy day ${d === day ? 'today' : short(d)}</span><span class="s" style="display:block">${es.map((e) => esc(e.title)).join(' and ')} together touch ${pct0(sh)} of your portfolio.</span></span></div>`).join('');
+      .map(([d, es, sh]) => `<div class="cell"><span class="grow"><span class="t">Busy day ${d === day ? 'today' : short(d)}</span><span class="s" style="display:block">${listAnd(es.map((e) => esc(e.title)))} together touch ${pct0(sh)} of your portfolio.</span></span></div>`).join('');
     // "Today" news = published since the last market close before this day (4 PM ET); older news is Previous.
     const lastClose = (si >= 0 ? (D[si] === day ? D[si - 1] : D[si]) : day) + 'T21:00:00Z';
     const seen = S.news.filter((n) => n.t <= endOfDay(day)).sort((a, c) => (a.t < c.t ? 1 : -1));
